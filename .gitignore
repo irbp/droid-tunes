@@ -1,0 +1,74 @@
+# ===== Gradle =====
+
+.gradle/
+build/
+**/build/
+
+# Local configuration file (sdk path, etc)
+
+local.properties
+
+# ===== IDE (Android Studio / IntelliJ) =====
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Android Studio specific
+
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# ===== Kotlin =====
+
+*.kotlin_module
+
+# ===== OS files =====
+
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+
+*.log
+
+# ===== Generated files =====
+
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ===== NDK =====
+
+*.so
+
+# ===== Firebase / Google Services =====
+
+google-services.json
+*.keystore
+*.jks
+
+# ===== Secrets =====
+
+secrets.properties
+.env
+
+# ===== Test outputs =====
+
+outputs/
+test-results/
+
+# ===== Misc =====
+
+*.apk
+*.ap_
+*.aab
+
+# ===== Jetpack Compose Preview cache =====
+
+compose_compiler/
