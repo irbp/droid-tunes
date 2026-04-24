@@ -1,5 +1,6 @@
 package dev.italopaulino.droidtunes.core.network.ktor
 
+import android.util.Log
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.network.HttpMethod
@@ -24,15 +25,6 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KType
 
 private const val TAG = "KtorNetworkClient"
-
-private fun logError(tag: String, message: String, throwable: Throwable? = null) {
-    try {
-        android.util.Log.e(tag, message, throwable)
-    } catch (_: RuntimeException) {
-        System.err.println("[$tag] $message")
-        throwable?.printStackTrace()
-    }
-}
 
 class KtorNetworkClient(
     private val httpClient: HttpClient
@@ -66,17 +58,17 @@ class KtorNetworkClient(
         return try {
             Result.Success(execute())
         } catch (e: IOException) {
-            logError(TAG, "Network error", e)
+            Log.e(TAG, "Network error", e)
             Result.Error(DataError.Network.NO_INTERNET)
         } catch (e: JsonConvertException) {
-            logError(TAG, "Serialization error", e)
+            Log.e(TAG, "Serialization error", e)
             Result.Error(DataError.Network.SERIALIZATION)
         } catch (e: SerializationException) {
-            logError(TAG, "Serialization error", e)
+            Log.e(TAG, "Serialization error", e)
             Result.Error(DataError.Network.SERIALIZATION)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            logError(TAG, "Unknown network error", e)
+            Log.e(TAG, "Unknown network error", e)
             Result.Error(DataError.Network.UNKNOWN)
         }
     }
@@ -92,7 +84,7 @@ class KtorNetworkClient(
                     Result.Success(response.call.body(typeInfo) as T)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
-                    logError(TAG, "Body deserialization error", e)
+                    Log.e(TAG, "Body deserialization error", e)
                     Result.Error(DataError.Network.SERIALIZATION)
                 }
             }
@@ -165,7 +157,7 @@ class KtorNetworkClient(
     private fun createTypeInfo(type: KType): Result<TypeInfo, DataError.Network> {
         val kClass = type.classifier as? KClass<*>
         return if (kClass == null) {
-            logError(TAG, "Invalid type classifier: ${type.classifier}")
+            Log.e(TAG, "Invalid type classifier: ${type.classifier}")
             Result.Error(DataError.Network.SERIALIZATION)
         } else {
             Result.Success(TypeInfo(kClass, type))
