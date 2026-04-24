@@ -23,6 +23,17 @@ import java.io.IOException
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
 
+private const val TAG = "KtorNetworkClient"
+
+private fun logError(tag: String, message: String, throwable: Throwable? = null) {
+    try {
+        android.util.Log.e(tag, message, throwable)
+    } catch (_: RuntimeException) {
+        System.err.println("[$tag] $message")
+        throwable?.printStackTrace()
+    }
+}
+
 class KtorNetworkClient(
     private val httpClient: HttpClient
 ) : NetworkClient {
@@ -36,13 +47,16 @@ class KtorNetworkClient(
         headers: Map<String, String>,
         type: KType
     ): Result<T, DataError.Network> {
-        val typeInfo = createTypeInfo(type)
-
-        return when (val callResult = safeCall {
-            performRequest(method, route, queryParameters, body, headers)
-        }) {
-            is Result.Error -> Result.Error(callResult.error)
-            is Result.Success -> responseToResult(callResult.data, typeInfo)
+        return when (val typeInfoResult = createTypeInfo(type)) {
+            is Result.Error -> Result.Error(typeInfoResult.error)
+            is Result.Success -> {
+                when (val callResult = safeCall {
+                    performRequest(method, route, queryParameters, body, headers)
+                }) {
+                    is Result.Error -> Result.Error(callResult.error)
+                    is Result.Success -> responseToResult(callResult.data, typeInfoResult.data)
+                }
+            }
         }
     }
 
@@ -52,17 +66,17 @@ class KtorNetworkClient(
         return try {
             Result.Success(execute())
         } catch (e: IOException) {
-            e.printStackTrace()
+            logError(TAG, "Network error", e)
             Result.Error(DataError.Network.NO_INTERNET)
         } catch (e: JsonConvertException) {
-            e.printStackTrace()
+            logError(TAG, "Serialization error", e)
             Result.Error(DataError.Network.SERIALIZATION)
         } catch (e: SerializationException) {
-            e.printStackTrace()
+            logError(TAG, "Serialization error", e)
             Result.Error(DataError.Network.SERIALIZATION)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            e.printStackTrace()
+            logError(TAG, "Unknown network error", e)
             Result.Error(DataError.Network.UNKNOWN)
         }
     }
@@ -77,7 +91,8 @@ class KtorNetworkClient(
                 try {
                     Result.Success(response.call.body(typeInfo) as T)
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    if (e is CancellationException) throw e
+                    logError(TAG, "Body deserialization error", e)
                     Result.Error(DataError.Network.SERIALIZATION)
                 }
             }
@@ -100,55 +115,60 @@ class KtorNetworkClient(
         route: String,
         queryParameters: Map<String, Any?>,
         body: Any?,
-        headers: Map<String, String>
+        customHeaders: Map<String, String>
     ): HttpResponse {
         return when (method) {
             HttpMethod.GET -> httpClient.get(constructRoute(route)) {
-                appendHeaders(headers)
-                queryParameters.forEach { (key, value) ->
-                    if (value != null) {
-                        url.parameters.append(key, value.toString())
-                    }
-                }
+                configureRequest(customHeaders, queryParameters)
             }
 
             HttpMethod.POST -> httpClient.post(constructRoute(route)) {
-                appendHeaders(headers)
-                body?.let { setBody(it) }
+                configureRequest(customHeaders, queryParameters, body)
             }
 
             HttpMethod.PUT -> httpClient.put(constructRoute(route)) {
-                appendHeaders(headers)
-                body?.let { setBody(it) }
+                configureRequest(customHeaders, queryParameters, body)
             }
 
             HttpMethod.DELETE -> httpClient.delete(constructRoute(route)) {
-                appendHeaders(headers)
-                queryParameters.forEach { (key, value) ->
-                    if (value != null) {
-                        url.parameters.append(key, value.toString())
-                    }
-                }
+                configureRequest(customHeaders, queryParameters)
             }
 
             HttpMethod.PATCH -> httpClient.patch(constructRoute(route)) {
-                appendHeaders(headers)
-                body?.let { setBody(it) }
+                configureRequest(customHeaders, queryParameters, body)
             }
         }
     }
 
-    private fun HttpRequestBuilder.appendHeaders(headers: Map<String, String>) {
+    private fun HttpRequestBuilder.configureRequest(
+        customHeaders: Map<String, String>,
+        queryParameters: Map<String, Any?>,
+        body: Any? = null
+    ) {
+        appendHeaders(customHeaders)
+        queryParameters.forEach { (key, value) ->
+            if (value != null) {
+                url.parameters.append(key, value.toString())
+            }
+        }
+        body?.let { setBody(it) }
+    }
+
+    private fun HttpRequestBuilder.appendHeaders(customHeaders: Map<String, String>) {
         headers {
-            headers.forEach { (key, value) ->
+            customHeaders.forEach { (key, value) ->
                 append(key, value)
             }
         }
     }
 
-    private fun createTypeInfo(type: KType): TypeInfo {
+    private fun createTypeInfo(type: KType): Result<TypeInfo, DataError.Network> {
         val kClass = type.classifier as? KClass<*>
-            ?: throw IllegalArgumentException("Type classifier must be a KClass")
-        return TypeInfo(kClass, type)
+        return if (kClass == null) {
+            logError(TAG, "Invalid type classifier: ${type.classifier}")
+            Result.Error(DataError.Network.SERIALIZATION)
+        } else {
+            Result.Success(TypeInfo(kClass, type))
+        }
     }
 }

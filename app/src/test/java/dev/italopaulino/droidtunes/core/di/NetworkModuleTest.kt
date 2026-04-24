@@ -41,4 +41,12 @@ class NetworkModuleTest : KoinTest {
         assertThat(first).isSameInstanceAs(second)
     }
 
+    @Test
+    fun `http client is singleton`() {
+        val first: HttpClient by inject()
+        val second: HttpClient by inject()
+
+        assertThat(first).isSameInstanceAs(second)
+    }
+
 }

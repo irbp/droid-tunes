@@ -7,12 +7,21 @@ import org.junit.Test
 class ConstructRouteTest {
 
     @Test
-    fun `constructRoute with full url returns unchanged`() {
+    fun `constructRoute with https url returns unchanged`() {
         val route = "https://api.example.com/test"
 
         val result = constructRoute(route)
 
         assertThat(result).isEqualTo("https://api.example.com/test")
+    }
+
+    @Test
+    fun `constructRoute with http url returns unchanged`() {
+        val route = "http://api.example.com/test"
+
+        val result = constructRoute(route)
+
+        assertThat(result).isEqualTo("http://api.example.com/test")
     }
 
     @Test

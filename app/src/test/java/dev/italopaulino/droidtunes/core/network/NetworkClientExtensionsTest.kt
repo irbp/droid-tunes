@@ -164,6 +164,29 @@ class NetworkClientExtensionsTest {
     }
 
     @Test
+    fun `post extension passes query params`() = runTest {
+        var requestUrl: String? = null
+        val engine = MockEngine { request ->
+            requestUrl = request.url.encodedQuery
+            respond(
+                "{\"id\":1}",
+                HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = KtorNetworkClient(HttpClientFactory.create(engine))
+
+        client.post<TestDto>(
+            route = "/test",
+            queryParameters = mapOf("override" to true),
+            body = TestDto(42)
+        )
+
+        assertThat(requestUrl).isNotNull()
+        assertThat(requestUrl!!.contains("override=true")).isEqualTo(true)
+    }
+
+    @Test
     fun `get extension passes headers`() = runTest {
         var capturedHeaders: io.ktor.http.Headers? = null
         val engine = MockEngine { request ->

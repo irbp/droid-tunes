@@ -20,12 +20,46 @@ suspend inline fun <reified T> NetworkClient.get(
 
 suspend inline fun <reified T> NetworkClient.post(
     route: String,
+    queryParameters: Map<String, Any?> = emptyMap(),
     body: Any? = null,
     headers: Map<String, String> = emptyMap()
 ): Result<T, DataError.Network> {
     return execute(
         method = HttpMethod.POST,
         route = route,
+        queryParameters = queryParameters,
+        body = body,
+        headers = headers,
+        type = typeOf<T>()
+    )
+}
+
+suspend inline fun <reified T> NetworkClient.put(
+    route: String,
+    queryParameters: Map<String, Any?> = emptyMap(),
+    body: Any? = null,
+    headers: Map<String, String> = emptyMap()
+): Result<T, DataError.Network> {
+    return execute(
+        method = HttpMethod.PUT,
+        route = route,
+        queryParameters = queryParameters,
+        body = body,
+        headers = headers,
+        type = typeOf<T>()
+    )
+}
+
+suspend inline fun <reified T> NetworkClient.patch(
+    route: String,
+    queryParameters: Map<String, Any?> = emptyMap(),
+    body: Any? = null,
+    headers: Map<String, String> = emptyMap()
+): Result<T, DataError.Network> {
+    return execute(
+        method = HttpMethod.PATCH,
+        route = route,
+        queryParameters = queryParameters,
         body = body,
         headers = headers,
         type = typeOf<T>()
