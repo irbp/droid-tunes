@@ -39,3 +39,9 @@ inline fun <T, E : Error> Result<T, E>.onFailure(action: (E) -> Unit): Result<T,
     }
 
 fun <T, E : Error> Result<T, E>.asEmptyResult(): EmptyResult<E> = map { }
+
+inline fun <T, E : Error, R : Error> Result<T, E>.mapError(transform: (E) -> R): Result<T, R> =
+    when (this) {
+        is Result.Error -> Result.Error(transform(this.error))
+        is Result.Success -> Result.Success(this.data)
+    }
