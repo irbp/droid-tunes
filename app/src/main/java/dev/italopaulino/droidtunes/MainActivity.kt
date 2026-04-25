@@ -13,9 +13,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            KoinApplication(configuration = koinConfiguration {
-                modules(appModule)
-            }) {
+            KoinApplication(
+                configuration = koinConfiguration {
+                    modules(appModule)
+                },
+            ) {
                 App()
             }
         }

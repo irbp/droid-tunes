@@ -5,7 +5,6 @@ import assertk.assertions.isEqualTo
 import org.junit.Test
 
 class ConstructRouteTest {
-
     @Test
     fun `constructRoute with https url returns unchanged`() {
         val route = "https://api.example.com/test"

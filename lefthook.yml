@@ -1,0 +1,7 @@
+pre-commit:
+  commands:
+    ktlint-format:
+      stage_fixed: true
+      run: ./gradlew ktlintFormat
+    ktlint-analyze:
+      run: ./gradlew ktlintCheck

@@ -27,9 +27,8 @@ import kotlin.reflect.KType
 private const val TAG = "KtorNetworkClient"
 
 class KtorNetworkClient(
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
 ) : NetworkClient {
-
     @Suppress("UNCHECKED_CAST")
     override suspend fun <T> execute(
         method: HttpMethod,
@@ -37,25 +36,24 @@ class KtorNetworkClient(
         queryParameters: Map<String, Any?>,
         body: Any?,
         headers: Map<String, String>,
-        type: KType
-    ): Result<T, DataError.Network> {
-        return when (val typeInfoResult = createTypeInfo(type)) {
+        type: KType,
+    ): Result<T, DataError.Network> =
+        when (val typeInfoResult = createTypeInfo(type)) {
             is Result.Error -> Result.Error(typeInfoResult.error)
             is Result.Success -> {
-                when (val callResult = safeCall {
-                    performRequest(method, route, queryParameters, body, headers)
-                }) {
+                when (
+                    val callResult = safeCall {
+                        performRequest(method, route, queryParameters, body, headers)
+                    }
+                ) {
                     is Result.Error -> Result.Error(callResult.error)
                     is Result.Success -> responseToResult(callResult.data, typeInfoResult.data)
                 }
             }
         }
-    }
 
-    private suspend fun safeCall(
-        execute: suspend () -> HttpResponse
-    ): Result<HttpResponse, DataError.Network> {
-        return try {
+    private suspend fun safeCall(execute: suspend () -> HttpResponse): Result<HttpResponse, DataError.Network> =
+        try {
             Result.Success(execute())
         } catch (e: IOException) {
             Log.e(TAG, "Network error", e)
@@ -71,14 +69,13 @@ class KtorNetworkClient(
             Log.e(TAG, "Unknown network error", e)
             Result.Error(DataError.Network.UNKNOWN)
         }
-    }
 
     @Suppress("UNCHECKED_CAST")
     private suspend fun <T> responseToResult(
         response: HttpResponse,
-        typeInfo: TypeInfo
-    ): Result<T, DataError.Network> {
-        return when (response.status.value) {
+        typeInfo: TypeInfo,
+    ): Result<T, DataError.Network> =
+        when (response.status.value) {
             in 200..299 -> {
                 try {
                     Result.Success(response.call.body(typeInfo) as T)
@@ -100,16 +97,15 @@ class KtorNetworkClient(
             in 500..599 -> Result.Error(DataError.Network.SERVER_ERROR)
             else -> Result.Error(DataError.Network.UNKNOWN)
         }
-    }
 
     private suspend fun performRequest(
         method: HttpMethod,
         route: String,
         queryParameters: Map<String, Any?>,
         body: Any?,
-        customHeaders: Map<String, String>
-    ): HttpResponse {
-        return when (method) {
+        customHeaders: Map<String, String>,
+    ): HttpResponse =
+        when (method) {
             HttpMethod.GET -> httpClient.get(constructRoute(route)) {
                 configureRequest(customHeaders, queryParameters)
             }
@@ -130,12 +126,11 @@ class KtorNetworkClient(
                 configureRequest(customHeaders, queryParameters, body)
             }
         }
-    }
 
     private fun HttpRequestBuilder.configureRequest(
         customHeaders: Map<String, String>,
         queryParameters: Map<String, Any?>,
-        body: Any? = null
+        body: Any? = null,
     ) {
         appendHeaders(customHeaders)
         queryParameters.forEach { (key, value) ->

@@ -15,16 +15,15 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 object HttpClientFactory {
-
-    fun create(engine: HttpClientEngine): HttpClient {
-        return HttpClient(engine) {
+    fun create(engine: HttpClientEngine): HttpClient =
+        HttpClient(engine) {
             install(ContentNegotiation) {
                 json(
                     Json {
                         ignoreUnknownKeys = true
                         prettyPrint = BuildConfig.DEBUG
                         isLenient = true
-                    }
+                    },
                 )
             }
             if (BuildConfig.DEBUG) {
@@ -37,5 +36,4 @@ object HttpClientFactory {
                 contentType(ContentType.Application.Json)
             }
         }
-    }
 }

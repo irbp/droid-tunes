@@ -6,7 +6,6 @@ import assertk.assertions.isNull
 import org.junit.Test
 
 class ResultTest {
-
     @Test
     fun `map transforms success value`() {
         val result = Result.Success(1).map { it * 2 }

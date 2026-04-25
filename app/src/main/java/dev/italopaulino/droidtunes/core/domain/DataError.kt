@@ -1,7 +1,6 @@
 package dev.italopaulino.droidtunes.core.domain
 
 sealed interface DataError : Error {
-
     enum class Network : DataError {
         BAD_REQUEST,
         REQUEST_TIMEOUT,
@@ -15,12 +14,12 @@ sealed interface DataError : Error {
         SERVER_ERROR,
         SERVICE_UNAVAILABLE,
         SERIALIZATION,
-        UNKNOWN
+        UNKNOWN,
     }
 
     enum class Local : DataError {
         DISK_FULL,
         NOT_FOUND,
-        UNKNOWN
+        UNKNOWN,
     }
 }

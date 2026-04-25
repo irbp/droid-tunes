@@ -11,6 +11,6 @@ interface NetworkClient {
         queryParameters: Map<String, Any?> = emptyMap(),
         body: Any? = null,
         headers: Map<String, String> = emptyMap(),
-        type: KType
+        type: KType,
     ): Result<T, DataError.Network>
 }

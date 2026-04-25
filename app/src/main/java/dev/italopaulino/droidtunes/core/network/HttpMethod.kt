@@ -5,5 +5,5 @@ enum class HttpMethod {
     POST,
     PUT,
     DELETE,
-    PATCH
+    PATCH,
 }
