@@ -8,11 +8,11 @@ fun SongDto.toSong(): Song =
     Song(
         trackId = trackId,
         trackName = trackName,
-        artistName = artistName,
-        collectionName = collectionName,
-        artworkUrl100 = artworkUrl100,
-        previewUrl = previewUrl,
-        trackTimeMillis = trackTimeMillis,
+        artistName = artistName.orEmpty(),
+        collectionName = collectionName.orEmpty(),
+        artworkUrl100 = artworkUrl100.orEmpty(),
+        previewUrl = previewUrl.orEmpty(),
+        trackTimeMillis = trackTimeMillis ?: 0L,
     )
 
 fun SongEntity.toSong(): Song =

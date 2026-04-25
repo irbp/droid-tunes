@@ -13,9 +13,9 @@ data class SearchResponseDto(
 data class SongDto(
     @SerialName("trackId") val trackId: Long,
     @SerialName("trackName") val trackName: String,
-    @SerialName("artistName") val artistName: String,
-    @SerialName("collectionName") val collectionName: String,
-    @SerialName("artworkUrl100") val artworkUrl100: String,
-    @SerialName("previewUrl") val previewUrl: String,
-    @SerialName("trackTimeMillis") val trackTimeMillis: Long,
+    @SerialName("artistName") val artistName: String? = null,
+    @SerialName("collectionName") val collectionName: String? = null,
+    @SerialName("artworkUrl100") val artworkUrl100: String? = null,
+    @SerialName("previewUrl") val previewUrl: String? = null,
+    @SerialName("trackTimeMillis") val trackTimeMillis: Long? = null,
 )
