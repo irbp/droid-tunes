@@ -108,6 +108,48 @@ Each feature is independent and must not import from other `feature.*` packages.
 
 ---
 
+## Quality Gates & Static Analysis
+
+The project uses **ktlint** and **Detekt** to enforce code style and static analysis. Both run automatically via **lefthook** on every `pre-commit`.
+
+### ktlint
+- **Scope**: Formatting (indentation, spacing, imports, trailing commas, etc.).
+- **Plugin**: `org.jlleitschuh.gradle.ktlint`.
+- **How to run**:
+  - Check: `./gradlew ktlintCheck`
+  - Auto-format: `./gradlew ktlintFormat`
+- **Config**: `.editorconfig` overrides specific rules (e.g. `ktlint_function_naming_ignore_when_annotated_with=Composable`).
+
+### Detekt
+- **Scope**: Static analysis for code smells, complexity, and Compose-specific rules.
+- **Plugin**: `io.gitlab.arturbosch.detekt`.
+- **How to run**:
+  - Check: `./gradlew detekt`
+  - Report: `app/build/reports/detekt/detekt.html`
+- **Config**: `detekt.yml` at the project root.
+  - `formatting` ruleset is **disabled** (ktlint already covers formatting).
+  - `detekt-compose` ruleset is **enabled** (`ModifierMissing`, `ComposeNaming`, `ComposeRememberMissing`, etc.).
+  - Clean Code thresholds are enforced (e.g. `LongMethod` max 30 lines, `CyclomaticComplexMethod` max 10).
+  - **Composables and tests are exempt** from certain rules (`LongParameterList`, `LongMethod`, `MagicNumber`, etc.) because Compose and test code have legitimate structural differences.
+- **Build blocking**: `ignoreFailures = false`. Any Detekt violation fails the build.
+
+### Task Completion Checklist
+
+Whenever you finish implementing a task, **always run** the full validation suite before considering it done:
+
+```bash
+./gradlew check
+```
+
+This runs:
+1. ktlintCheck
+2. detekt
+3. Unit tests (`testDebugUnitTest`)
+
+**Never skip running tests after implementing or refactoring code.** If any step fails, fix the issues before finishing the task.
+
+---
+
 ## Challenge Requirements Checklist
 
 - [ ] Kotlin
