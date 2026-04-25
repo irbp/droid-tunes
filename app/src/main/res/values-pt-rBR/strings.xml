@@ -1,0 +1,16 @@
+<resources>
+    <string name="songs_title">Músicas</string>
+    <string name="search_hint">Buscar</string>
+    <string name="empty_search_results">Nenhuma música encontrada</string>
+    <string name="recently_played_title">Reproduzidas Recentemente</string>
+    <string name="cd_search_icon">Buscar</string>
+    <string name="cd_clear_search">Limpar busca</string>
+    <string name="cd_more_options">Mais opções</string>
+    <string name="cd_album_art">Capa do álbum</string>
+    <string name="error_unknown">Algo deu errado</string>
+    <string name="error_no_internet">Sem conexão com a internet</string>
+    <string name="error_server">Erro no servidor</string>
+    <string name="error_request_timeout">Tempo esgotado</string>
+    <string name="error_disk_full">Disco cheio</string>
+    <string name="error_empty_query">A busca não pode estar vazia</string>
+</resources>

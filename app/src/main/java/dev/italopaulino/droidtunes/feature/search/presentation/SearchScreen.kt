@@ -1,0 +1,409 @@
+package dev.italopaulino.droidtunes.feature.search.presentation
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.italopaulino.droidtunes.R
+import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
+import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.feature.search.presentation.components.SongItem
+import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
+import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
+
+@Composable
+@Suppress("LocalContextGetResourceValueCall")
+fun SearchRoot(
+    onNavigateToPlayer: (SongUi) -> Unit,
+    viewModel: SearchViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            is SearchEvent.ShowSnackbar -> {
+                @Suppress("SpreadOperator")
+                val message = when (event.message) {
+                    is UiText.DynamicString -> event.message.value
+                    is UiText.StringResource -> context.getString(
+                        event.message.id,
+                        *event.message.args,
+                    )
+                }
+                scope.launch {
+                    snackbarHostState.showSnackbar(message)
+                }
+            }
+        }
+    }
+
+    SearchScreen(
+        state = state,
+        snackbarHostState = snackbarHostState,
+        onAction = viewModel::onAction,
+        onSongClick = onNavigateToPlayer,
+        onMoreOptionsClick = { },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+@Suppress("LongMethod")
+fun SearchScreen(
+    state: SearchState,
+    snackbarHostState: SnackbarHostState,
+    onAction: (SearchAction) -> Unit,
+    onSongClick: (SongUi) -> Unit,
+    onMoreOptionsClick: (SongUi) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val lazyListState = rememberLazyListState()
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val layoutInfo = lazyListState.layoutInfo
+            val totalItems = layoutInfo.totalItemsCount
+            val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            totalItems > 0 && lastVisibleItem >= totalItems - 3
+        }
+    }
+
+    val currentOnAction by rememberUpdatedState(onAction)
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) {
+            currentOnAction(SearchAction.OnLoadMore)
+        }
+    }
+
+    LaunchedEffect(state.isSearchActive) {
+        if (state.isSearchActive) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black),
+        ) {
+            SearchToolbar(
+                isSearchActive = state.isSearchActive,
+                onSearchIconClick = { onAction(SearchAction.OnSearchIconClick) },
+            )
+
+            AnimatedVisibility(
+                visible = state.isSearchActive,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                SearchInputField(
+                    query = state.query,
+                    onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
+                    onClearClick = {
+                        onAction(SearchAction.OnClearQueryClick)
+                        keyboardController?.hide()
+                    },
+                    focusRequester = focusRequester,
+                    keyboardController = keyboardController,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            PullToRefreshBox(
+                isRefreshing = state.isLoading && state.songs.isNotEmpty(),
+                onRefresh = { onAction(SearchAction.OnRefresh) },
+                modifier = Modifier.weight(1f),
+            ) {
+                SearchContent(
+                    state = state,
+                    lazyListState = lazyListState,
+                    onSongClick = onSongClick,
+                    onMoreOptionsClick = onMoreOptionsClick,
+                )
+            }
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+}
+
+@Composable
+private fun SearchToolbar(
+    isSearchActive: Boolean,
+    onSearchIconClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.songs_title),
+            color = Color.White,
+            style = MaterialTheme.typography.headlineSmall,
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        AnimatedVisibility(
+            visible = !isSearchActive,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            IconButton(onClick = onSearchIconClick) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.cd_search_icon),
+                    tint = Color.White,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchInputField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClearClick: () -> Unit,
+    focusRequester: FocusRequester,
+    keyboardController: androidx.compose.ui.platform.SoftwareKeyboardController?,
+) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .focusRequester(focusRequester),
+        placeholder = {
+            Text(
+                text = stringResource(R.string.search_hint),
+                color = Color.Gray,
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = null,
+                tint = Color.Gray,
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = onClearClick) {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = stringResource(R.string.cd_clear_search),
+                        tint = Color.Gray,
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(
+            onSearch = { keyboardController?.hide() },
+        ),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.DarkGray,
+            unfocusedContainerColor = Color.DarkGray,
+            disabledContainerColor = Color.DarkGray,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            cursorColor = Color.White,
+        ),
+        shape = RoundedCornerShape(8.dp),
+    )
+}
+
+@Composable
+private fun SearchContent(
+    state: SearchState,
+    lazyListState: androidx.compose.foundation.lazy.LazyListState,
+    onSongClick: (SongUi) -> Unit,
+    onMoreOptionsClick: (SongUi) -> Unit,
+) {
+    when {
+        state.isLoading && state.songs.isEmpty() && state.recentlyPlayed.isEmpty() -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
+
+        state.isEmptyState -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.empty_search_results),
+                    color = Color.LightGray,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+
+        else -> {
+            SongList(
+                state = state,
+                lazyListState = lazyListState,
+                onSongClick = onSongClick,
+                onMoreOptionsClick = onMoreOptionsClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SongList(
+    state: SearchState,
+    lazyListState: androidx.compose.foundation.lazy.LazyListState,
+    onSongClick: (SongUi) -> Unit,
+    onMoreOptionsClick: (SongUi) -> Unit,
+) {
+    LazyColumn(
+        state = lazyListState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 16.dp),
+    ) {
+        if (!state.isSearchActive && state.query.isBlank() && state.recentlyPlayed.isNotEmpty()) {
+            item(key = "recently_played_header") {
+                Text(
+                    text = stringResource(R.string.recently_played_title),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            items(
+                count = state.recentlyPlayed.size,
+                key = { index -> state.recentlyPlayed[index].trackId },
+            ) { index ->
+                val song = state.recentlyPlayed[index]
+                SongItem(
+                    song = song,
+                    onClick = { onSongClick(song) },
+                    onMoreOptionsClick = { onMoreOptionsClick(song) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        if (state.songs.isNotEmpty()) {
+            items(
+                count = state.songs.size,
+                key = { index -> state.songs[index].trackId },
+            ) { index ->
+                val song = state.songs[index]
+                SongItem(
+                    song = song,
+                    onClick = { onSongClick(song) },
+                    onMoreOptionsClick = { onMoreOptionsClick(song) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        if (state.isLoadingMore) {
+            item(key = "loading_more") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(color = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+@Suppress("UnusedPrivateMember")
+private fun SearchPreview() {
+    DroidTunesTheme {
+        SearchScreen(
+            state = SearchState(
+                isSearchActive = true,
+                query = "Purple",
+                songs = listOf(
+                    SongUi(1, "Purple Rain", "Prince", ""),
+                    SongUi(2, "Power Of Equality", "Red Hot Chili Peppers", ""),
+                ),
+            ),
+            snackbarHostState = SnackbarHostState(),
+            onAction = {},
+            onSongClick = {},
+            onMoreOptionsClick = {},
+        )
+    }
+}

@@ -1,3 +1,17 @@
 <resources>
-    <string name="app_name">DroidTunes</string>
+    <string name="app_name" translatable="false">DroidTunes</string>
+    <string name="songs_title">Songs</string>
+    <string name="search_hint">Search</string>
+    <string name="empty_search_results">No songs found</string>
+    <string name="recently_played_title">Recently Played</string>
+    <string name="cd_search_icon">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_album_art">Album art</string>
+    <string name="error_unknown">Something went wrong</string>
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_server">Server error</string>
+    <string name="error_request_timeout">Request timed out</string>
+    <string name="error_disk_full">Disk is full</string>
+    <string name="error_empty_query">Search query cannot be empty</string>
 </resources>

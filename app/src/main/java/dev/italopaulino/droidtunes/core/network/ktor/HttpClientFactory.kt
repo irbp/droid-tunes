@@ -1,11 +1,11 @@
 package dev.italopaulino.droidtunes.core.network.ktor
 
+import android.util.Log
 import dev.italopaulino.droidtunes.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.plugins.logging.DEFAULT
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
@@ -19,16 +19,21 @@ object HttpClientFactory {
         HttpClient(engine) {
             install(ContentNegotiation) {
                 json(
-                    Json {
+                    json = Json {
                         ignoreUnknownKeys = true
                         prettyPrint = BuildConfig.DEBUG
                         isLenient = true
                     },
+                    contentType = ContentType.Any,
                 )
             }
             if (BuildConfig.DEBUG) {
                 install(Logging) {
-                    logger = Logger.DEFAULT
+                    logger = object : Logger {
+                        override fun log(message: String) {
+                            Log.d("KtorHttp", message)
+                        }
+                    }
                     level = LogLevel.ALL
                 }
             }
