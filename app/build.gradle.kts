@@ -92,6 +92,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     detektPlugins(libs.detekt.compose)
+    testImplementation(libs.konsist)
 }
 
 detekt {
