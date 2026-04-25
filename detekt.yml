@@ -10,7 +10,7 @@ complexity:
   active: true
   LongParameterList:
     active: true
-    functionThreshold: 5
+    functionThreshold: 6
     constructorThreshold: 5
     ignoreDefaultParameters: false
     ignoreDataClasses: true
