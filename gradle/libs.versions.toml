@@ -1,5 +1,7 @@
 [versions]
 agp = "9.2.0-rc01"
+room = "2.8.4"
+ksp = "2.3.7"
 ktlint = "14.2.0"
 coreKtx = "1.18.0"
 junit = "4.13.2"
@@ -54,11 +56,16 @@ turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine
 assertk = { group = "com.willowtreeapps.assertk", name = "assertk", version.ref = "assertk" }
 detekt-compose = { module = "io.nlopez.compose.rules:detekt", version.ref = "detekt-compose" }
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 
