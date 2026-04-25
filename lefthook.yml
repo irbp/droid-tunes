@@ -7,3 +7,8 @@ pre-commit:
       run: ./gradlew ktlintCheck
     detekt:
       run: ./gradlew detekt
+
+pre-push:
+  commands:
+    unit-tests:
+      run: ./gradlew testDebugUnitTest
