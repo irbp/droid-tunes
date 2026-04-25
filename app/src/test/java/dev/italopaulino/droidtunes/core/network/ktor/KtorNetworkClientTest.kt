@@ -343,7 +343,7 @@ class KtorNetworkClientTest {
     fun `execute generic exception returns unknown`() =
         runTest {
             val engine = MockEngine {
-                throw RuntimeException("Unexpected")
+                throw IllegalStateException("Unexpected")
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 

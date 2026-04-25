@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package dev.italopaulino.droidtunes.core.network.ktor
 
 import android.util.Log
@@ -52,6 +54,7 @@ class KtorNetworkClient(
             }
         }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun safeCall(execute: suspend () -> HttpResponse): Result<HttpResponse, DataError.Network> =
         try {
             Result.Success(execute())
@@ -64,8 +67,9 @@ class KtorNetworkClient(
         } catch (e: SerializationException) {
             Log.e(TAG, "Serialization error", e)
             Result.Error(DataError.Network.SERIALIZATION)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            if (e is CancellationException) throw e
             Log.e(TAG, "Unknown network error", e)
             Result.Error(DataError.Network.UNKNOWN)
         }
@@ -74,30 +78,44 @@ class KtorNetworkClient(
     private suspend fun <T> responseToResult(
         response: HttpResponse,
         typeInfo: TypeInfo,
-    ): Result<T, DataError.Network> =
-        when (response.status.value) {
-            in 200..299 -> {
-                try {
-                    Result.Success(response.call.body(typeInfo) as T)
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    Log.e(TAG, "Body deserialization error", e)
-                    Result.Error(DataError.Network.SERIALIZATION)
-                }
-            }
+    ): Result<T, DataError.Network> {
+        val status = response.status.value
+        return when {
+            status in 200..299 -> parseSuccessBody(response, typeInfo)
+            else -> Result.Error(status.toNetworkError())
+        }
+    }
 
-            400 -> Result.Error(DataError.Network.BAD_REQUEST)
-            401 -> Result.Error(DataError.Network.UNAUTHORIZED)
-            403 -> Result.Error(DataError.Network.FORBIDDEN)
-            404 -> Result.Error(DataError.Network.NOT_FOUND)
-            408 -> Result.Error(DataError.Network.REQUEST_TIMEOUT)
-            409 -> Result.Error(DataError.Network.CONFLICT)
-            413 -> Result.Error(DataError.Network.PAYLOAD_TOO_LARGE)
-            429 -> Result.Error(DataError.Network.TOO_MANY_REQUESTS)
-            in 500..599 -> Result.Error(DataError.Network.SERVER_ERROR)
-            else -> Result.Error(DataError.Network.UNKNOWN)
+    @Suppress("CyclomaticComplexMethod")
+    private fun Int.toNetworkError(): DataError.Network =
+        when (this) {
+            400 -> DataError.Network.BAD_REQUEST
+            401 -> DataError.Network.UNAUTHORIZED
+            403 -> DataError.Network.FORBIDDEN
+            404 -> DataError.Network.NOT_FOUND
+            408 -> DataError.Network.REQUEST_TIMEOUT
+            409 -> DataError.Network.CONFLICT
+            413 -> DataError.Network.PAYLOAD_TOO_LARGE
+            429 -> DataError.Network.TOO_MANY_REQUESTS
+            in 500..599 -> DataError.Network.SERVER_ERROR
+            else -> DataError.Network.UNKNOWN
         }
 
+    @Suppress("UNCHECKED_CAST", "TooGenericExceptionCaught")
+    private suspend fun <T> parseSuccessBody(
+        response: HttpResponse,
+        typeInfo: TypeInfo,
+    ): Result<T, DataError.Network> =
+        try {
+            Result.Success(response.call.body(typeInfo) as T)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Body deserialization error", e)
+            Result.Error(DataError.Network.SERIALIZATION)
+        }
+
+    @Suppress("LongParameterList")
     private suspend fun performRequest(
         method: HttpMethod,
         route: String,

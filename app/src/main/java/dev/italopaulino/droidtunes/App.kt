@@ -6,13 +6,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 
 @Composable
-fun App() {
+fun App(modifier: Modifier = Modifier) {
     DroidTunesTheme {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
             Greeting(
                 name = "Android",
                 modifier = Modifier.padding(innerPadding),
@@ -30,12 +29,4 @@ fun Greeting(
         text = "Hello $name!",
         modifier = modifier,
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    DroidTunesTheme {
-        Greeting("Android")
-    }
 }

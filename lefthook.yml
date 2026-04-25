@@ -5,3 +5,5 @@ pre-commit:
       run: ./gradlew ktlintFormat
     ktlint-analyze:
       run: ./gradlew ktlintCheck
+    detekt:
+      run: ./gradlew detekt
