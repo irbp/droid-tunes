@@ -6,16 +6,25 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.italopaulino.droidtunes.di.appModule
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
+import org.koin.compose.KoinApplication
+import org.koin.dsl.koinConfiguration
 
 @Composable
 fun App(modifier: Modifier = Modifier) {
-    DroidTunesTheme {
-        Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding),
-            )
+    KoinApplication(
+        configuration = koinConfiguration {
+            modules(appModule)
+        },
+    ) {
+        DroidTunesTheme {
+            Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+                Greeting(
+                    name = "Android",
+                    modifier = Modifier.padding(innerPadding),
+                )
+            }
         }
     }
 }

@@ -1,0 +1,39 @@
+package dev.italopaulino.droidtunes.feature.search.data.mapper
+
+import dev.italopaulino.droidtunes.feature.search.data.dto.SongDto
+import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.search.domain.model.Song
+
+fun SongDto.toSong(): Song =
+    Song(
+        trackId = trackId,
+        trackName = trackName,
+        artistName = artistName,
+        collectionName = collectionName,
+        artworkUrl100 = artworkUrl100,
+        previewUrl = previewUrl,
+        trackTimeMillis = trackTimeMillis,
+    )
+
+fun SongEntity.toSong(): Song =
+    Song(
+        trackId = trackId,
+        trackName = trackName,
+        artistName = artistName,
+        collectionName = collectionName,
+        artworkUrl100 = artworkUrl100,
+        previewUrl = previewUrl,
+        trackTimeMillis = trackTimeMillis,
+    )
+
+fun Song.toEntity(searchQuery: String): SongEntity =
+    SongEntity(
+        trackId = trackId,
+        trackName = trackName,
+        artistName = artistName,
+        collectionName = collectionName,
+        artworkUrl100 = artworkUrl100,
+        previewUrl = previewUrl,
+        trackTimeMillis = trackTimeMillis,
+        searchQuery = searchQuery,
+    )

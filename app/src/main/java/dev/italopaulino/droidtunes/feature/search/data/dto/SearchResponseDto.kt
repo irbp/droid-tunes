@@ -1,0 +1,21 @@
+package dev.italopaulino.droidtunes.feature.search.data.dto
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SearchResponseDto(
+    @SerialName("resultCount") val resultCount: Int,
+    @SerialName("results") val results: List<SongDto>,
+)
+
+@Serializable
+data class SongDto(
+    @SerialName("trackId") val trackId: Long,
+    @SerialName("trackName") val trackName: String,
+    @SerialName("artistName") val artistName: String,
+    @SerialName("collectionName") val collectionName: String,
+    @SerialName("artworkUrl100") val artworkUrl100: String,
+    @SerialName("previewUrl") val previewUrl: String,
+    @SerialName("trackTimeMillis") val trackTimeMillis: Long,
+)

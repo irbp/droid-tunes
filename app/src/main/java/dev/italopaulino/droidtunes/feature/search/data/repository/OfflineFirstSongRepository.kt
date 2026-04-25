@@ -1,0 +1,67 @@
+package dev.italopaulino.droidtunes.feature.search.data.repository
+
+import dev.italopaulino.droidtunes.core.domain.DataError
+import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.domain.map
+import dev.italopaulino.droidtunes.core.domain.onSuccess
+import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
+import dev.italopaulino.droidtunes.feature.search.data.local.SongLocalDataSource
+import dev.italopaulino.droidtunes.feature.search.data.mapper.toEntity
+import dev.italopaulino.droidtunes.feature.search.data.mapper.toSong
+import dev.italopaulino.droidtunes.feature.search.data.remote.SongRemoteDataSource
+import dev.italopaulino.droidtunes.feature.search.domain.model.Song
+import dev.italopaulino.droidtunes.feature.search.domain.repository.SongRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+
+class OfflineFirstSongRepository(
+    private val remoteDataSource: SongRemoteDataSource,
+    private val localDataSource: SongLocalDataSource,
+) : SongRepository {
+    override suspend fun searchSongs(
+        query: String,
+        limit: Int,
+    ): Result<PaginatedData<Song>, DataError> {
+        val remoteResult = remoteDataSource.searchSongs(query, limit)
+
+        remoteResult
+            .onSuccess { data ->
+                localDataSource.saveSongs(
+                    query = query,
+                    songs = data.items.map { it.toSong().toEntity(query) },
+                )
+            }
+
+        val mapped = remoteResult.map { data ->
+            PaginatedData(
+                items = data.items.map { it.toSong() },
+                totalAvailable = data.totalAvailable,
+            )
+        }
+        return fallbackToLocal(mapped, query)
+    }
+
+    override fun getRecentlyPlayed(): Flow<List<Song>> =
+        localDataSource.getRecentlyPlayed().map { entities ->
+            entities.map { it.toSong() }
+        }
+
+    private suspend fun fallbackToLocal(
+        result: Result<PaginatedData<Song>, DataError>,
+        query: String,
+    ): Result<PaginatedData<Song>, DataError> {
+        if (result !is Result.Error) return result
+        val cached = localDataSource.getSongs(query).firstOrNull()
+        return if (!cached.isNullOrEmpty()) {
+            Result.Success(
+                PaginatedData(
+                    items = cached.map { it.toSong() },
+                    totalAvailable = cached.size,
+                ),
+            )
+        } else {
+            result
+        }
+    }
+}
