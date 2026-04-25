@@ -101,7 +101,7 @@ Each feature is independent and must not import from other `feature.*` packages.
 5. **Separate DTOs, Domain Models, and UI Models.** Use extension-function mappers in the data layer.
 6. **Never throw exceptions for expected failures.** Catch and convert to `Result.Error` at the responsible layer.
 7. **Room is the single source of truth** for offline-first features. Expose DB `Flow`s to the ViewModel.
-8. **Data source interfaces** must live in `domain` so the API implementation can be swapped without affecting other layers.
+8. **Data source interfaces** must live in `data` so the API implementation can be swapped without affecting other layers.
 9. **Prefer fakes over mocks** in unit tests.
 10. **Map every user-facing error** to `UiText` via `.toUiText()` extension functions.
 11. **Follow Conventional Commits** (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`) for all commits.
