@@ -23,6 +23,7 @@ class KtorSongRemoteDataSource(
                     "term" to query,
                     "media" to "music",
                     "limit" to limit,
+                    "entity" to "song",
                 ),
             ).map { PaginatedData(it.results, it.resultCount) }
 }
