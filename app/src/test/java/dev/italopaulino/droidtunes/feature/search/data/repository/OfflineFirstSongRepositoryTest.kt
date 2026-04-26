@@ -10,59 +10,11 @@ import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.feature.search.data.dto.SongDto
 import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
-import dev.italopaulino.droidtunes.feature.search.data.local.SongLocalDataSource
-import dev.italopaulino.droidtunes.feature.search.data.remote.SongRemoteDataSource
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongLocalDataSource
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRemoteDataSource
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-
-class FakeSongRemoteDataSource : SongRemoteDataSource {
-    var result: Result<PaginatedData<SongDto>, DataError.Network> =
-        Result.Success(PaginatedData(emptyList(), 0))
-    var callCount = 0
-
-    override suspend fun searchSongs(
-        query: String,
-        limit: Int,
-    ): Result<PaginatedData<SongDto>, DataError.Network> {
-        callCount++
-        return result
-    }
-}
-
-class FakeSongLocalDataSource : SongLocalDataSource {
-    private val songs = MutableStateFlow<List<SongEntity>>(emptyList())
-    var saveCallCount = 0
-
-    override fun getSongs(query: String): Flow<List<SongEntity>> =
-        songs.map {
-            it.filter { song -> song.searchQuery.equals(query, ignoreCase = true) }
-        }
-
-    override fun getRecentlyPlayed(): Flow<List<SongEntity>> = MutableStateFlow(songs.value.take(20))
-
-    override suspend fun saveSongs(
-        query: String,
-        songs: List<SongEntity>,
-    ): Result<Unit, DataError.Local> {
-        saveCallCount++
-        val updated = this.songs.value.filter { it.searchQuery != query } + songs
-        this.songs.value = updated
-        return Result.Success(Unit)
-    }
-
-    override suspend fun clearQuery(query: String): Result<Unit, DataError.Local> {
-        songs.value = songs.value.filter { it.searchQuery != query }
-        return Result.Success(Unit)
-    }
-
-    fun setSongs(entities: List<SongEntity>) {
-        songs.value = entities
-    }
-}
 
 class OfflineFirstSongRepositoryTest {
     private val remote = FakeSongRemoteDataSource()

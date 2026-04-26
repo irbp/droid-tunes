@@ -13,12 +13,10 @@ import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.core.presentation.UiText
 import dev.italopaulino.droidtunes.feature.search.domain.model.Song
-import dev.italopaulino.droidtunes.feature.search.domain.repository.SongRepository
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.SearchSongsUseCase
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -595,21 +593,4 @@ class SearchViewModelTest {
         }
 
     // endregion
-}
-
-private class FakeSongRepository : SongRepository {
-    var searchResult: Result<PaginatedData<Song>, DataError> =
-        Result.Success(PaginatedData(emptyList(), 0))
-    val recentlyPlayedFlow = MutableStateFlow<List<Song>>(emptyList())
-    var searchCallCount = 0
-
-    override suspend fun searchSongs(
-        query: String,
-        limit: Int,
-    ): Result<PaginatedData<Song>, DataError> {
-        searchCallCount++
-        return searchResult
-    }
-
-    override fun getRecentlyPlayed(): Flow<List<Song>> = recentlyPlayedFlow
 }

@@ -6,37 +6,10 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-
-class FakeSongDao : SongDao {
-    private val songs = MutableStateFlow<List<SongEntity>>(emptyList())
-
-    override fun getSongsByQuery(query: String): Flow<List<SongEntity>> = songs.map { list -> list.filter { it.searchQuery == query } }
-
-    override fun getRecentlyPlayed(): Flow<List<SongEntity>> = songs.map { it.take(20) }
-
-    override suspend fun insertAll(newSongs: List<SongEntity>) {
-        val updated = songs.value.toMutableList()
-        newSongs.forEach { new ->
-            updated.removeAll { it.trackId == new.trackId }
-            updated.add(new)
-        }
-        songs.value = updated
-    }
-
-    override suspend fun deleteByQuery(query: String) {
-        songs.value = songs.value.filter { it.searchQuery != query }
-    }
-
-    fun clear() {
-        songs.value = emptyList()
-    }
-}
 
 class RoomSongLocalDataSourceTest {
     private val dao = FakeSongDao()
