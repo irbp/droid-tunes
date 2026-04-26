@@ -135,16 +135,16 @@ The project uses **ktlint** and **Detekt** to enforce code style and static anal
 
 ### Task Completion Checklist
 
-Whenever you finish implementing a task, **always run** the full validation suite before considering it done:
+Whenever you finish implementing a task, **always run** the quality checks individually before considering it done:
 
 ```bash
-./gradlew check
+./gradlew ktlintCheck detekt testDebugUnitTest
 ```
 
 This runs:
-1. ktlintCheck
-2. detekt
-3. Unit tests (`testDebugUnitTest`)
+1. `ktlintCheck` — formatting verification
+2. `detekt` — static analysis
+3. `testDebugUnitTest` — unit tests
 
 **Never skip running tests after implementing or refactoring code.** If any step fails, fix the issues before finishing the task.
 
