@@ -1,5 +1,7 @@
 package dev.italopaulino.droidtunes.feature.search.presentation
 
+import dev.italopaulino.droidtunes.feature.search.domain.model.Song
+
 sealed interface SearchAction {
     data object OnSearchIconClick : SearchAction
 
@@ -14,7 +16,7 @@ sealed interface SearchAction {
     data object OnRefresh : SearchAction
 
     data class OnMoreOptionsClick(
-        val song: SongUi,
+        val song: Song,
     ) : SearchAction
 
     data object OnDismissBottomSheet : SearchAction

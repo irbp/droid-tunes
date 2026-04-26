@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 import dev.italopaulino.droidtunes.feature.search.presentation.components.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.feature.search.presentation.components.SongItem
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
@@ -67,7 +68,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 @Suppress("LocalContextGetResourceValueCall")
 fun SearchRoot(
-    onNavigateToPlayer: (SongUi) -> Unit,
+    onNavigateToPlayer: (Song) -> Unit,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,8 +110,8 @@ fun SearchScreen(
     state: SearchState,
     snackbarHostState: SnackbarHostState,
     onAction: (SearchAction) -> Unit,
-    onSongClick: (SongUi) -> Unit,
-    onMoreOptionsClick: (SongUi) -> Unit,
+    onSongClick: (Song) -> Unit,
+    onMoreOptionsClick: (Song) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -315,8 +316,8 @@ private fun SearchInputField(
 private fun SearchContent(
     state: SearchState,
     lazyListState: androidx.compose.foundation.lazy.LazyListState,
-    onSongClick: (SongUi) -> Unit,
-    onMoreOptionsClick: (SongUi) -> Unit,
+    onSongClick: (Song) -> Unit,
+    onMoreOptionsClick: (Song) -> Unit,
 ) {
     when {
         state.isLoading && state.songs.isEmpty() -> {
@@ -356,8 +357,8 @@ private fun SearchContent(
 private fun SongList(
     state: SearchState,
     lazyListState: androidx.compose.foundation.lazy.LazyListState,
-    onSongClick: (SongUi) -> Unit,
-    onMoreOptionsClick: (SongUi) -> Unit,
+    onSongClick: (Song) -> Unit,
+    onMoreOptionsClick: (Song) -> Unit,
 ) {
     LazyColumn(
         state = lazyListState,
@@ -418,8 +419,8 @@ private fun SearchPreview() {
                 isSearchActive = true,
                 query = "Purple",
                 songs = listOf(
-                    SongUi(1, "Purple Rain", "Prince", "", ""),
-                    SongUi(2, "Power Of Equality", "Red Hot Chili Peppers", "", ""),
+                    Song(1, "Purple Rain", "Prince", "Album", "", "", "", 0),
+                    Song(2, "Power Of Equality", "Red Hot Chili Peppers", "Album", "", "", "", 0),
                 ),
             ),
             snackbarHostState = SnackbarHostState(),

@@ -29,11 +29,11 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import dev.italopaulino.droidtunes.R
-import dev.italopaulino.droidtunes.feature.search.presentation.SongUi
+import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 
 @Composable
 fun SongItem(
-    song: SongUi,
+    song: Song,
     onClick: () -> Unit,
     onMoreOptionsClick: () -> Unit,
     modifier: Modifier = Modifier,

@@ -570,7 +570,7 @@ class SearchViewModelTest {
     @Test
     fun `on more options click sets selected song`() =
         runTest {
-            val song = SongUi(1, "Song", "Artist", "url", "url600")
+            val song = Song(1, "Song", "Artist", "Album", "url", "url600", "preview", 100)
 
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
@@ -583,7 +583,7 @@ class SearchViewModelTest {
     @Test
     fun `on dismiss bottom sheet clears selected song`() =
         runTest {
-            val song = SongUi(1, "Song", "Artist", "url", "url600")
+            val song = Song(1, "Song", "Artist", "Album", "url", "url600", "preview", 100)
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
             viewModel.onAction(SearchAction.OnDismissBottomSheet)

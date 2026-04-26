@@ -24,12 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.italopaulino.droidtunes.R
-import dev.italopaulino.droidtunes.feature.search.presentation.SongUi
+import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreOptionsBottomSheet(
-    song: SongUi,
+    song: Song,
     onDismiss: () -> Unit,
     onViewAlbumClick: () -> Unit,
     modifier: Modifier = Modifier,

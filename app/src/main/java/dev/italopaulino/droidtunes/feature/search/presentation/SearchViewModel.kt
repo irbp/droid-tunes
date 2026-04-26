@@ -20,7 +20,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,7 +40,6 @@ class SearchViewModel(
         viewModelScope.launch {
             songRepository
                 .getRecentlyPlayed()
-                .map { songs -> songs.map { it.toSongUi() } }
                 .collect { recentlyPlayed ->
                     _state.update { it.copy(recentlyPlayed = recentlyPlayed) }
                 }
@@ -60,7 +58,7 @@ class SearchViewModel(
         }
     }
 
-    private fun showMoreOptions(song: SongUi) {
+    private fun showMoreOptions(song: Song) {
         _state.update { it.copy(selectedSong = song) }
     }
 
@@ -174,7 +172,7 @@ class SearchViewModel(
         paginatedResult: PaginatedResult<Song>,
         offset: Int,
     ) {
-        val mapped = paginatedResult.items.map { it.toSongUi() }
+        val mapped = paginatedResult.items
         val newSongs = if (offset == 0) mapped else state.value.songs + mapped
         _state.update {
             it.copy(
