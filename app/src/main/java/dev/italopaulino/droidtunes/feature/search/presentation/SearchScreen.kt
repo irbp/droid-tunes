@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.feature.search.presentation.components.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.feature.search.presentation.components.SongItem
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import kotlinx.coroutines.launch
@@ -96,7 +97,9 @@ fun SearchRoot(
         snackbarHostState = snackbarHostState,
         onAction = viewModel::onAction,
         onSongClick = onNavigateToPlayer,
-        onMoreOptionsClick = { },
+        onMoreOptionsClick = { song ->
+            viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
+        },
     )
 }
 
@@ -137,54 +140,64 @@ fun SearchScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = Color.Black,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            SearchToolbar(
-                isSearchActive = state.isSearchActive,
-                onSearchIconClick = { onAction(SearchAction.OnSearchIconClick) },
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Black,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                SearchToolbar(
+                    isSearchActive = state.isSearchActive,
+                    onSearchIconClick = { onAction(SearchAction.OnSearchIconClick) },
+                )
+            },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .padding(innerPadding),
+            ) {
+                AnimatedVisibility(
+                    visible = state.isSearchActive,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    SearchInputField(
+                        query = state.query,
+                        onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
+                        onClearClick = {
+                            onAction(SearchAction.OnClearQueryClick)
+                            keyboardController?.hide()
+                        },
+                        focusRequester = focusRequester,
+                        keyboardController = keyboardController,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                PullToRefreshBox(
+                    isRefreshing = state.isLoading && state.songs.isNotEmpty(),
+                    onRefresh = { onAction(SearchAction.OnRefresh) },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    SearchContent(
+                        state = state,
+                        lazyListState = lazyListState,
+                        onSongClick = onSongClick,
+                        onMoreOptionsClick = onMoreOptionsClick,
+                    )
+                }
+            }
+        }
+
+        state.selectedSong?.let { song ->
+            MoreOptionsBottomSheet(
+                song = song,
+                onDismiss = { onAction(SearchAction.OnDismissBottomSheet) },
+                onViewAlbumClick = { /* TODO */ },
             )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .padding(innerPadding),
-        ) {
-            AnimatedVisibility(
-                visible = state.isSearchActive,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                SearchInputField(
-                    query = state.query,
-                    onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
-                    onClearClick = {
-                        onAction(SearchAction.OnClearQueryClick)
-                        keyboardController?.hide()
-                    },
-                    focusRequester = focusRequester,
-                    keyboardController = keyboardController,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            PullToRefreshBox(
-                isRefreshing = state.isLoading && state.songs.isNotEmpty(),
-                onRefresh = { onAction(SearchAction.OnRefresh) },
-                modifier = Modifier.weight(1f),
-            ) {
-                SearchContent(
-                    state = state,
-                    lazyListState = lazyListState,
-                    onSongClick = onSongClick,
-                    onMoreOptionsClick = onMoreOptionsClick,
-                )
-            }
         }
     }
 }

@@ -563,6 +563,37 @@ class SearchViewModelTest {
         }
 
     // endregion
+
+    // region More Options Bottom Sheet
+
+    @Test
+    fun `on more options click sets selected song`() =
+        runTest {
+            val song = SongUi(1, "Song", "Artist", "url")
+
+            viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
+
+            viewModel.state.test {
+                val state = awaitItem()
+                assertThat(state.selectedSong).isEqualTo(song)
+            }
+        }
+
+    @Test
+    fun `on dismiss bottom sheet clears selected song`() =
+        runTest {
+            val song = SongUi(1, "Song", "Artist", "url")
+            viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
+
+            viewModel.onAction(SearchAction.OnDismissBottomSheet)
+
+            viewModel.state.test {
+                val state = awaitItem()
+                assertThat(state.selectedSong).isEqualTo(null)
+            }
+        }
+
+    // endregion
 }
 
 private class FakeSongRepository : SongRepository {

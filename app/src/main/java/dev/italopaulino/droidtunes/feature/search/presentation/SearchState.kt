@@ -12,4 +12,5 @@ data class SearchState(
     val hasMorePages: Boolean = false,
     val error: UiText? = null,
     val isEmptyState: Boolean = false,
+    val selectedSong: SongUi? = null,
 )

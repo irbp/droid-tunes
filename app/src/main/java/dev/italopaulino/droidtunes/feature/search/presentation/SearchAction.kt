@@ -12,4 +12,10 @@ sealed interface SearchAction {
     data object OnLoadMore : SearchAction
 
     data object OnRefresh : SearchAction
+
+    data class OnMoreOptionsClick(
+        val song: SongUi,
+    ) : SearchAction
+
+    data object OnDismissBottomSheet : SearchAction
 }

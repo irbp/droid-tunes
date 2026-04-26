@@ -55,7 +55,17 @@ class SearchViewModel(
             SearchAction.OnClearQueryClick -> clearSearch()
             SearchAction.OnLoadMore -> loadMore()
             SearchAction.OnRefresh -> refresh()
+            is SearchAction.OnMoreOptionsClick -> showMoreOptions(action.song)
+            SearchAction.OnDismissBottomSheet -> dismissBottomSheet()
         }
+    }
+
+    private fun showMoreOptions(song: SongUi) {
+        _state.update { it.copy(selectedSong = song) }
+    }
+
+    private fun dismissBottomSheet() {
+        _state.update { it.copy(selectedSong = null) }
     }
 
     private fun activateSearch() {
