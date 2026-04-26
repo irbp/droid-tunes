@@ -66,7 +66,7 @@ class KtorSongRemoteDataSourceTest {
             assertThat(data.totalAvailable).isEqualTo(1)
             assertThat(data.items.first().trackId).isEqualTo(123)
             assertThat(data.items.first().trackName).isEqualTo("Hello")
-            assertThat(data.items.first().artworkUrl100).isEqualTo("https://artwork.com/100x100bb.jpg")
+            assertThat(data.items.first().artworkUrlSmall).isEqualTo("https://artwork.com/100x100bb.jpg")
         }
 
     @Test

@@ -48,7 +48,7 @@ fun SongItem(
         AsyncImage(
             model = ImageRequest
                 .Builder(LocalContext.current)
-                .data(song.artworkUrl100)
+                .data(song.artworkUrlSmall)
                 .crossfade(true)
                 .build(),
             contentDescription = stringResource(R.string.cd_album_art),

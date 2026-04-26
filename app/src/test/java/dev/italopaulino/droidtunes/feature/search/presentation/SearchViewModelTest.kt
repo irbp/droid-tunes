@@ -56,8 +56,8 @@ class SearchViewModelTest {
                 trackName = "Song $it",
                 artistName = "Artist",
                 collectionName = "Album",
-                artworkUrl100 = "url",
-                artworkUrl600 = "url600",
+                artworkUrlSmall = "url",
+                artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
             )

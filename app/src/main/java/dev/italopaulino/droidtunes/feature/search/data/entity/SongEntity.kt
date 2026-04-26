@@ -15,10 +15,10 @@ data class SongEntity(
     val artistName: String,
     @ColumnInfo(name = "collection_name")
     val collectionName: String,
-    @ColumnInfo(name = "artwork_url_100")
-    val artworkUrl100: String,
-    @ColumnInfo(name = "artwork_url_600")
-    val artworkUrl600: String,
+    @ColumnInfo(name = "artwork_url_small")
+    val artworkUrlSmall: String,
+    @ColumnInfo(name = "artwork_url_large")
+    val artworkUrlLarge: String,
     @ColumnInfo(name = "preview_url")
     val previewUrl: String,
     @ColumnInfo(name = "track_time_millis")

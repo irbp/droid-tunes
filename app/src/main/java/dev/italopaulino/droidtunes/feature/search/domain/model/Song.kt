@@ -5,8 +5,8 @@ data class Song(
     val trackName: String,
     val artistName: String,
     val collectionName: String,
-    val artworkUrl100: String,
-    val artworkUrl600: String,
+    val artworkUrlSmall: String,
+    val artworkUrlLarge: String,
     val previewUrl: String,
     val trackTimeMillis: Long,
 )
