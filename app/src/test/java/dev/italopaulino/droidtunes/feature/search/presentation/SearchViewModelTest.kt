@@ -10,9 +10,10 @@ import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
+import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.SearchSongsUseCase
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
@@ -47,22 +48,6 @@ class SearchViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createSongs(count: Int): List<Song> =
-        (1..count).map {
-            Song(
-                trackId = it.toLong(),
-                trackName = "Song $it",
-                artistName = "Artist",
-                collectionName = "Album",
-                collectionId = 0L,
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                trackNumber = it,
-            )
-        }
-
     // region Init & Initial State
 
     @Test
@@ -83,7 +68,7 @@ class SearchViewModelTest {
     @Test
     fun `recently played is collected on init`() =
         runTest {
-            val songs = createSongs(5)
+            val songs = songs(5)
             fakeRepository.recentlyPlayedFlow.value = songs
 
             viewModel.state.test {
@@ -116,7 +101,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -137,7 +122,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(50),
+                    items = songs(50),
                     totalAvailable = 50,
                 ),
             )
@@ -193,7 +178,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(50),
+                    items = songs(50),
                     totalAvailable = 50,
                 ),
             )
@@ -216,7 +201,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(50),
+                    items = songs(50),
                     totalAvailable = 50,
                 ),
             )
@@ -245,7 +230,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -255,7 +240,7 @@ class SearchViewModelTest {
 
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(25),
+                    items = songs(25),
                     totalAvailable = 25,
                 ),
             )
@@ -274,7 +259,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -295,7 +280,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -317,7 +302,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -340,7 +325,7 @@ class SearchViewModelTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        Song(1, "First", "Artist", "Album", 0L, "url", "url600", "preview", 100, 1),
+                        aSong(trackName = "First"),
                     ),
                     totalAvailable = 1,
                 ),
@@ -352,7 +337,7 @@ class SearchViewModelTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        Song(2, "Refreshed", "Artist", "Album", 0L, "url", "url600", "preview", 100, 2),
+                        aSong(trackId = 2, trackName = "Refreshed"),
                     ),
                     totalAvailable = 1,
                 ),
@@ -373,7 +358,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(50),
+                    items = songs(50),
                     totalAvailable = 50,
                 ),
             )
@@ -418,7 +403,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(10),
+                    items = songs(10),
                     totalAvailable = 10,
                 ),
             )
@@ -438,7 +423,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -467,7 +452,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(20),
+                    items = songs(20),
                     totalAvailable = 20,
                 ),
             )
@@ -491,7 +476,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(10),
+                    items = songs(10),
                     totalAvailable = 10,
                 ),
             )
@@ -513,7 +498,7 @@ class SearchViewModelTest {
         runTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = createSongs(50),
+                    items = songs(50),
                     totalAvailable = 50,
                 ),
             )
@@ -570,7 +555,7 @@ class SearchViewModelTest {
     @Test
     fun `on more options click sets selected song`() =
         runTest {
-            val song = Song(1, "Song", "Artist", "Album", 0L, "url", "url600", "preview", 100, 1)
+            val song = aSong(trackName = "Song")
 
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
@@ -583,7 +568,7 @@ class SearchViewModelTest {
     @Test
     fun `on dismiss bottom sheet clears selected song`() =
         runTest {
-            val song = Song(1, "Song", "Artist", "Album", 0L, "url", "url600", "preview", 100, 1)
+            val song = aSong(trackName = "Song")
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
             viewModel.onAction(SearchAction.OnDismissBottomSheet)

@@ -6,10 +6,10 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumDao
-import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -22,40 +22,19 @@ class RoomAlbumLocalDataSourceTest {
     @Test
     fun `save and retrieve album with songs`() =
         runTest {
-            val album = AlbumEntity(
-                collectionId = 1,
-                collectionName = "Album",
-                artistName = "Artist",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                trackCount = 2,
-                releaseDate = "2024-01-01",
-                primaryGenreName = "Pop",
-            )
+            val album = anAlbumEntity(trackCount = 2)
             val songs = listOf(
-                SongEntity(
-                    trackId = 10,
+                aSongEntity(
+                    trackId = 10L,
                     trackName = "Song 1",
-                    artistName = "Artist",
-                    collectionName = "Album",
-                    collectionId = 1,
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    previewUrl = "preview",
-                    trackTimeMillis = 100,
+                    collectionId = 1L,
                     trackNumber = 1,
                     searchQuery = null,
                 ),
-                SongEntity(
-                    trackId = 11,
+                aSongEntity(
+                    trackId = 11L,
                     trackName = "Song 2",
-                    artistName = "Artist",
-                    collectionName = "Album",
-                    collectionId = 1,
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    previewUrl = "preview",
-                    trackTimeMillis = 200,
+                    collectionId = 1L,
                     trackNumber = 2,
                     searchQuery = null,
                 ),

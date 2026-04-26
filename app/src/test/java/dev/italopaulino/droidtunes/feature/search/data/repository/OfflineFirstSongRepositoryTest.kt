@@ -8,10 +8,10 @@ import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
-import dev.italopaulino.droidtunes.feature.search.data.dto.SongDto
-import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongLocalDataSource
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRemoteDataSource
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongDto
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -27,17 +27,7 @@ class OfflineFirstSongRepositoryTest {
             remote.result = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        SongDto(
-                            trackId = 1,
-                            trackName = "Remote Song",
-                            artistName = "Artist",
-                            collectionName = "Album",
-                            artworkUrlSmall = "url",
-                            previewUrl = "preview",
-                            trackTimeMillis = 100,
-                            collectionId = 0L,
-                            trackNumber = 0,
-                        ),
+                        aSongDto(trackName = "Remote Song", collectionId = 0L, trackNumber = 0),
                     ),
                     totalAvailable = 1,
                 ),
@@ -58,19 +48,7 @@ class OfflineFirstSongRepositoryTest {
             remote.result = Result.Error(DataError.Network.SERVER_ERROR)
             local.setSongs(
                 listOf(
-                    SongEntity(
-                        trackId = 2,
-                        trackName = "Cached Song",
-                        artistName = "Artist",
-                        collectionName = "Album",
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
-                        collectionId = 0L,
-                        trackNumber = 0,
-                        searchQuery = "query",
-                    ),
+                    aSongEntity(trackId = 2, trackName = "Cached Song"),
                 ),
             )
 
@@ -97,19 +75,7 @@ class OfflineFirstSongRepositoryTest {
         runTest {
             local.setSongs(
                 listOf(
-                    SongEntity(
-                        trackId = 3,
-                        trackName = "Recent",
-                        artistName = "Artist",
-                        collectionName = "Album",
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
-                        collectionId = 0L,
-                        trackNumber = 0,
-                        searchQuery = "query",
-                    ),
+                    aSongEntity(trackId = 3, trackName = "Recent"),
                 ),
             )
 
@@ -124,19 +90,7 @@ class OfflineFirstSongRepositoryTest {
         runTest {
             local.setSongs(
                 listOf(
-                    SongEntity(
-                        trackId = 1,
-                        trackName = "Old",
-                        artistName = "Artist",
-                        collectionName = "Album",
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
-                        collectionId = 0L,
-                        trackNumber = 0,
-                        searchQuery = "query",
-                    ),
+                    aSongEntity(trackId = 1, trackName = "Old"),
                 ),
             )
             remote.result = Result.Success(PaginatedData(emptyList(), 0))
@@ -155,19 +109,7 @@ class OfflineFirstSongRepositoryTest {
             remote.result = Result.Error(DataError.Network.NO_INTERNET)
             local.setSongs(
                 listOf(
-                    SongEntity(
-                        trackId = 2,
-                        trackName = "Cached",
-                        artistName = "Artist",
-                        collectionName = "Album",
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
-                        collectionId = 0L,
-                        trackNumber = 0,
-                        searchQuery = "adele",
-                    ),
+                    aSongEntity(trackId = 2, trackName = "Cached", searchQuery = "adele"),
                 ),
             )
 

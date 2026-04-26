@@ -6,28 +6,18 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.network.ktor.KtorNetworkClient
-import io.ktor.client.HttpClient
+import dev.italopaulino.droidtunes.core.network.testing.createMockNetworkClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import org.junit.Test
 
 class KtorAlbumRemoteDataSourceTest {
-    private fun createDataSource(mockEngine: MockEngine): KtorAlbumRemoteDataSource {
-        val client = HttpClient(mockEngine) {
-            install(ContentNegotiation) {
-                json(Json { ignoreUnknownKeys = true })
-            }
-        }
-        return KtorAlbumRemoteDataSource(KtorNetworkClient(client))
-    }
+    private fun createDataSource(mockEngine: MockEngine): KtorAlbumRemoteDataSource =
+        KtorAlbumRemoteDataSource(createMockNetworkClient(mockEngine))
 
     @Test
     fun `fetch album with songs parses response correctly`() =

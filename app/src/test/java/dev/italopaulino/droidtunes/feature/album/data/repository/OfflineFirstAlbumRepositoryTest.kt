@@ -9,13 +9,13 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.feature.album.data.dto.AlbumDto
-import dev.italopaulino.droidtunes.feature.album.domain.model.Album
-import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumLocalDataSource
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumRemoteDataSource
-import dev.italopaulino.droidtunes.feature.search.data.dto.SongDto
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbum
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumDto
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumWithSongs
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongDto
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -27,40 +27,23 @@ class OfflineFirstAlbumRepositoryTest {
     @Test
     fun `getAlbumWithSongs emits cached data then refreshes from remote`() =
         runTest {
-            val cached = AlbumWithSongs(
-                album = Album(
-                    collectionId = 1,
-                    collectionName = "Cached Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ),
-                songs = emptyList(),
+            val cached = anAlbumWithSongs(
+                album = anAlbum(collectionName = "Cached Album"),
             )
             local.setAlbumWithSongs(cached)
 
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
+                anAlbumDto(
+                    collectionId = 1L,
                     collectionName = "Remote Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
                 ) to listOf(
-                    SongDto(
-                        trackId = 10,
+                    aSongDto(
+                        trackId = 10L,
                         trackName = "Remote Song",
-                        artistName = "Artist",
                         collectionName = "Remote Album",
-                        collectionId = 1,
-                        artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
+                        collectionId = 1L,
                         previewUrl = "preview",
-                        trackTimeMillis = 100,
+                        trackTimeMillis = 100L,
                         trackNumber = 1,
                     ),
                 ),
@@ -90,15 +73,7 @@ class OfflineFirstAlbumRepositoryTest {
             local.setAlbumWithSongs(null)
 
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
-                    collectionName = "Remote Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ) to emptyList(),
+                anAlbumDto(collectionName = "Remote Album") to emptyList(),
             )
 
             repository.getAlbumWithSongs(1).test {
@@ -116,29 +91,14 @@ class OfflineFirstAlbumRepositoryTest {
     @Test
     fun `getAlbumWithSongs keeps cache when remote fails`() =
         runTest {
-            val cached = AlbumWithSongs(
-                album = Album(
-                    collectionId = 1,
-                    collectionName = "Cached Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ),
+            val cached = anAlbumWithSongs(
+                album = anAlbum(collectionName = "Cached Album"),
                 songs = listOf(
-                    Song(
-                        trackId = 10,
+                    aSong(
+                        trackId = 10L,
                         trackName = "Cached Song",
-                        artistName = "Artist",
                         collectionName = "Cached Album",
-                        collectionId = 1,
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
-                        trackNumber = 1,
+                        collectionId = 1L,
                     ),
                 ),
             )
@@ -159,15 +119,7 @@ class OfflineFirstAlbumRepositoryTest {
     fun `getAlbumWithSongs fetches remote on every new collection`() =
         runTest {
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
-                    collectionName = "Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ) to emptyList(),
+                anAlbumDto(collectionName = "Album") to emptyList(),
             )
 
             repository.getAlbumWithSongs(1).test {
@@ -187,24 +139,19 @@ class OfflineFirstAlbumRepositoryTest {
     fun `refreshAlbum success saves to local`() =
         runTest {
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
+                anAlbumDto(
+                    collectionId = 1L,
                     collectionName = "Refreshed Album",
-                    artistName = "Artist",
                     artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
                 ) to listOf(
-                    SongDto(
-                        trackId = 20,
+                    aSongDto(
+                        trackId = 20L,
                         trackName = "Refreshed Song",
-                        artistName = "Artist",
                         collectionName = "Refreshed Album",
-                        collectionId = 1,
+                        collectionId = 1L,
                         artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
                         previewUrl = "preview",
-                        trackTimeMillis = 200,
+                        trackTimeMillis = 200L,
                         trackNumber = 1,
                     ),
                 ),
@@ -232,53 +179,36 @@ class OfflineFirstAlbumRepositoryTest {
     @Test
     fun `refreshAlbum overwrites existing cache`() =
         runTest {
-            val cached = AlbumWithSongs(
-                album = Album(
-                    collectionId = 1,
+            val cached = anAlbumWithSongs(
+                album = anAlbum(
                     collectionName = "Old Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    trackCount = 1,
                     releaseDate = "2023-01-01",
-                    primaryGenreName = "Pop",
                 ),
                 songs = listOf(
-                    Song(
-                        trackId = 5,
+                    aSong(
+                        trackId = 5L,
                         trackName = "Old Song",
-                        artistName = "Artist",
                         collectionName = "Old Album",
-                        collectionId = 1,
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
-                        trackNumber = 1,
+                        collectionId = 1L,
                     ),
                 ),
             )
             local.setAlbumWithSongs(cached)
 
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
+                anAlbumDto(
+                    collectionId = 1L,
                     collectionName = "New Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
                     trackCount = 2,
-                    releaseDate = "2024-01-01",
                     primaryGenreName = "Rock",
                 ) to listOf(
-                    SongDto(
-                        trackId = 30,
+                    aSongDto(
+                        trackId = 30L,
                         trackName = "New Song",
-                        artistName = "Artist",
                         collectionName = "New Album",
-                        collectionId = 1,
-                        artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
+                        collectionId = 1L,
                         previewUrl = "preview",
-                        trackTimeMillis = 300,
+                        trackTimeMillis = 300L,
                         trackNumber = 1,
                     ),
                 ),
@@ -303,40 +233,21 @@ class OfflineFirstAlbumRepositoryTest {
     @Test
     fun `refreshAlbum with empty songs list clears previous songs`() =
         runTest {
-            val cached = AlbumWithSongs(
-                album = Album(
-                    collectionId = 1,
-                    collectionName = "Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    trackCount = 2,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ),
+            val cached = anAlbumWithSongs(
+                album = anAlbum(trackCount = 2),
                 songs = listOf(
-                    Song(
-                        trackId = 1,
+                    aSong(
+                        trackId = 1L,
                         trackName = "Song 1",
-                        artistName = "Artist",
-                        collectionName = "Album",
-                        collectionId = 1,
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 100,
+                        collectionId = 1L,
+                        trackTimeMillis = 100L,
                         trackNumber = 1,
                     ),
-                    Song(
-                        trackId = 2,
+                    aSong(
+                        trackId = 2L,
                         trackName = "Song 2",
-                        artistName = "Artist",
-                        collectionName = "Album",
-                        collectionId = 1,
-                        artworkUrlSmall = "url",
-                        artworkUrlLarge = "url600",
-                        previewUrl = "preview",
-                        trackTimeMillis = 200,
+                        collectionId = 1L,
+                        trackTimeMillis = 200L,
                         trackNumber = 2,
                     ),
                 ),
@@ -344,15 +255,7 @@ class OfflineFirstAlbumRepositoryTest {
             local.setAlbumWithSongs(cached)
 
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
-                    collectionName = "Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    trackCount = 0,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ) to emptyList(),
+                anAlbumDto(trackCount = 0) to emptyList(),
             )
 
             repository.refreshAlbum(1)
@@ -369,15 +272,7 @@ class OfflineFirstAlbumRepositoryTest {
     fun `getAlbumWithSongs and refreshAlbum use independent remote calls`() =
         runTest {
             remote.result = Result.Success(
-                AlbumDto(
-                    collectionId = 1,
-                    collectionName = "Album",
-                    artistName = "Artist",
-                    artworkUrlSmall = "url",
-                    trackCount = 1,
-                    releaseDate = "2024-01-01",
-                    primaryGenreName = "Pop",
-                ) to emptyList(),
+                anAlbumDto(collectionName = "Album") to emptyList(),
             )
 
             repository.getAlbumWithSongs(1).test {

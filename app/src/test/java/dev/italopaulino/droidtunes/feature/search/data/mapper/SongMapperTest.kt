@@ -2,23 +2,18 @@ package dev.italopaulino.droidtunes.feature.search.data.mapper
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.feature.search.data.dto.SongDto
-import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
+import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongDto
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
 import org.junit.Test
 
 class SongMapperTest {
     @Test
     fun `dto to domain maps all fields`() {
-        val dto = SongDto(
-            trackId = 123,
+        val dto = aSongDto(
+            trackId = 123L,
             trackName = "Song Name",
-            artistName = "Artist",
-            collectionName = "Album",
             collectionId = 456L,
-            artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
-            previewUrl = "https://preview.com/song.mp3",
-            trackTimeMillis = 200_000,
             trackNumber = 3,
         )
 
@@ -38,8 +33,8 @@ class SongMapperTest {
 
     @Test
     fun `entity to domain maps all fields`() {
-        val entity = SongEntity(
-            trackId = 456,
+        val entity = aSongEntity(
+            trackId = 456L,
             trackName = "Track",
             artistName = "Singer",
             collectionName = "Collection",
@@ -49,7 +44,6 @@ class SongMapperTest {
             previewUrl = "https://preview.com/track.mp3",
             trackTimeMillis = 300_000,
             trackNumber = 2,
-            searchQuery = "query",
         )
 
         val domain = entity.toSong()
@@ -68,8 +62,8 @@ class SongMapperTest {
 
     @Test
     fun `domain to entity maps all fields and includes search query`() {
-        val song = Song(
-            trackId = 789,
+        val song = aSong(
+            trackId = 789L,
             trackName = "My Song",
             artistName = "My Artist",
             collectionName = "My Album",
@@ -98,15 +92,12 @@ class SongMapperTest {
 
     @Test
     fun `dto to entity roundtrip preserves all fields`() {
-        val dto = SongDto(
-            trackId = 999,
+        val dto = aSongDto(
+            trackId = 999L,
             trackName = "Roundtrip",
-            artistName = "Artist",
-            collectionName = "Album",
             collectionId = 111L,
-            artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
             previewUrl = "https://preview.com/999.mp3",
-            trackTimeMillis = 500_000,
+            trackTimeMillis = 500_000L,
             trackNumber = 4,
         )
 

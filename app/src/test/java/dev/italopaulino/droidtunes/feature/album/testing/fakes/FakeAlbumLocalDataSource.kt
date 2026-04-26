@@ -7,8 +7,10 @@ import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
 import dev.italopaulino.droidtunes.feature.album.data.local.AlbumLocalDataSource
 import dev.italopaulino.droidtunes.feature.album.domain.model.Album
 import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
 import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
 import dev.italopaulino.droidtunes.feature.search.data.mapper.toSong
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -56,7 +58,7 @@ class FakeAlbumLocalDataSource : AlbumLocalDataSource {
             songs.value = emptyList()
             return
         }
-        val album = AlbumEntity(
+        val album = anAlbumEntity(
             collectionId = albumWithSongs.album.collectionId,
             collectionName = albumWithSongs.album.collectionName,
             artistName = albumWithSongs.album.artistName,
@@ -67,7 +69,7 @@ class FakeAlbumLocalDataSource : AlbumLocalDataSource {
             primaryGenreName = albumWithSongs.album.primaryGenreName,
         )
         val songEntities = albumWithSongs.songs.map {
-            SongEntity(
+            aSongEntity(
                 trackId = it.trackId,
                 trackName = it.trackName,
                 artistName = it.artistName,

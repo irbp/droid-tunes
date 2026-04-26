@@ -5,8 +5,9 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
+import dev.italopaulino.droidtunes.feature.search.testing.fixtures.songEntities
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -18,19 +19,7 @@ class RoomSongLocalDataSourceTest {
     @Test
     fun `save songs inserts and retrieves by query`() =
         runTest {
-            val entity = SongEntity(
-                trackId = 1,
-                trackName = "Song",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
+            val entity = aSongEntity(trackName = "Song")
 
             val result = dataSource.saveSongs("query", listOf(entity))
 
@@ -43,20 +32,7 @@ class RoomSongLocalDataSourceTest {
     @Test
     fun `clear query removes songs`() =
         runTest {
-            val entity = SongEntity(
-                trackId = 1,
-                trackName = "Song",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
-            dataSource.saveSongs("query", listOf(entity))
+            dataSource.saveSongs("query", listOf(aSongEntity()))
 
             dataSource.clearQuery("query")
 
@@ -67,20 +43,7 @@ class RoomSongLocalDataSourceTest {
     @Test
     fun `get recently played returns last inserted songs`() =
         runTest {
-            val entity = SongEntity(
-                trackId = 1,
-                trackName = "Song",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
-            dataSource.saveSongs("query", listOf(entity))
+            dataSource.saveSongs("query", listOf(aSongEntity()))
 
             val recent = dataSource.getRecentlyPlayed().first()
 
@@ -91,32 +54,8 @@ class RoomSongLocalDataSourceTest {
     @Test
     fun `save songs replaces previous songs for same query`() =
         runTest {
-            val oldEntity = SongEntity(
-                trackId = 1,
-                trackName = "Old",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
-            val newEntity = SongEntity(
-                trackId = 2,
-                trackName = "New",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
+            val oldEntity = aSongEntity(trackId = 1, trackName = "Old")
+            val newEntity = aSongEntity(trackId = 2, trackName = "New")
             dataSource.saveSongs("query", listOf(oldEntity))
 
             dataSource.saveSongs("query", listOf(newEntity))
@@ -129,32 +68,8 @@ class RoomSongLocalDataSourceTest {
     @Test
     fun `flow emits updates after multiple saves`() =
         runTest {
-            val entity1 = SongEntity(
-                trackId = 1,
-                trackName = "Song1",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
-            val entity2 = SongEntity(
-                trackId = 2,
-                trackName = "Song2",
-                artistName = "Artist",
-                collectionName = "Album",
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 100,
-                collectionId = 0L,
-                trackNumber = 0,
-                searchQuery = "query",
-            )
+            val entity1 = aSongEntity(trackId = 1, trackName = "Song1")
+            val entity2 = aSongEntity(trackId = 2, trackName = "Song2")
 
             dataSource.saveSongs("query", listOf(entity1))
 
@@ -171,21 +86,7 @@ class RoomSongLocalDataSourceTest {
     @Test
     fun `getRecentlyPlayed respects limit of 20`() =
         runTest {
-            val songs = (1..25).map {
-                SongEntity(
-                    trackId = it.toLong(),
-                    trackName = "Song $it",
-                    artistName = "Artist",
-                    collectionName = "Album",
-                    artworkUrlSmall = "url",
-                    artworkUrlLarge = "url600",
-                    previewUrl = "preview",
-                    trackTimeMillis = 100,
-                    collectionId = 0L,
-                    trackNumber = 0,
-                    searchQuery = "query",
-                )
-            }
+            val songs = songEntities(count = 25)
             dataSource.saveSongs("query", songs)
 
             val recent = dataSource.getRecentlyPlayed().first()

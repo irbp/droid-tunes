@@ -2,22 +2,18 @@ package dev.italopaulino.droidtunes.feature.album.data.mapper
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import dev.italopaulino.droidtunes.feature.album.data.dto.AlbumDto
-import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
-import dev.italopaulino.droidtunes.feature.album.domain.model.Album
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbum
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumDto
+import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
 import org.junit.Test
 
 class AlbumMapperTest {
     @Test
     fun `dto to domain maps all fields`() {
-        val dto = AlbumDto(
-            collectionId = 123,
+        val dto = anAlbumDto(
+            collectionId = 123L,
             collectionName = "Album Name",
-            artistName = "Artist",
-            artworkUrlSmall = "https://artwork.com/100x100bb.jpg",
             trackCount = 10,
-            releaseDate = "2024-01-01",
-            primaryGenreName = "Pop",
         )
 
         val domain = dto.toAlbum()
@@ -34,8 +30,8 @@ class AlbumMapperTest {
 
     @Test
     fun `entity to domain maps all fields`() {
-        val entity = AlbumEntity(
-            collectionId = 456,
+        val entity = anAlbumEntity(
+            collectionId = 456L,
             collectionName = "Entity Album",
             artistName = "Singer",
             artworkUrlSmall = "https://artwork.com/200.jpg",
@@ -59,8 +55,8 @@ class AlbumMapperTest {
 
     @Test
     fun `domain to entity maps all fields`() {
-        val album = Album(
-            collectionId = 789,
+        val album = anAlbum(
+            collectionId = 789L,
             collectionName = "My Album",
             artistName = "My Artist",
             artworkUrlSmall = "https://artwork.com/300.jpg",
