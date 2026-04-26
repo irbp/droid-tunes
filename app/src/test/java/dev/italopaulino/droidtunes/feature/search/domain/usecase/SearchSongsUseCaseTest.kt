@@ -11,29 +11,9 @@ import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.feature.search.domain.SearchError
 import dev.italopaulino.droidtunes.feature.search.domain.model.Song
-import dev.italopaulino.droidtunes.feature.search.domain.repository.SongRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-
-class FakeSongRepository : SongRepository {
-    var result: Result<PaginatedData<Song>, DataError> =
-        Result.Success(PaginatedData(emptyList(), 0))
-    var lastQuery: String? = null
-    var lastLimit: Int? = null
-
-    override suspend fun searchSongs(
-        query: String,
-        limit: Int,
-    ): Result<PaginatedData<Song>, DataError> {
-        lastQuery = query
-        lastLimit = limit
-        return result
-    }
-
-    override fun getRecentlyPlayed(): Flow<List<Song>> = emptyFlow()
-}
 
 class SearchSongsUseCaseTest {
     private val repository = FakeSongRepository()
@@ -56,7 +36,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `returns paginated result on valid query`() =
         runTest {
-            repository.result = Result.Success(
+            repository.searchResult = Result.Success(
                 PaginatedData(
                     items = createSongs(50),
                     totalAvailable = 50,
@@ -98,7 +78,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `trims query before searching`() =
         runTest {
-            repository.result = Result.Success(PaginatedData(emptyList(), 0))
+            repository.searchResult = Result.Success(PaginatedData(emptyList(), 0))
 
             useCase("  query  ", offset = 0, limit = 20)
 
@@ -108,7 +88,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `calculates api limit correctly`() =
         runTest {
-            repository.result = Result.Success(PaginatedData(createSongs(60), 60))
+            repository.searchResult = Result.Success(PaginatedData(createSongs(60), 60))
 
             useCase("query", offset = 40, limit = 20)
 
@@ -118,7 +98,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `returns correct page slice`() =
         runTest {
-            repository.result = Result.Success(
+            repository.searchResult = Result.Success(
                 PaginatedData(
                     items = createSongs(60),
                     totalAvailable = 60,
@@ -137,7 +117,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `last page has no more pages`() =
         runTest {
-            repository.result = Result.Success(
+            repository.searchResult = Result.Success(
                 PaginatedData(
                     items = createSongs(50),
                     totalAvailable = 50,
@@ -155,7 +135,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `empty page when offset exceeds total`() =
         runTest {
-            repository.result = Result.Success(
+            repository.searchResult = Result.Success(
                 PaginatedData(
                     items = createSongs(30),
                     totalAvailable = 30,
@@ -173,7 +153,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `propagates repository error directly`() =
         runTest {
-            repository.result = Result.Error(DataError.Network.SERVER_ERROR)
+            repository.searchResult = Result.Error(DataError.Network.SERVER_ERROR)
 
             val result = useCase("query", offset = 0, limit = 20)
 
@@ -199,7 +179,7 @@ class SearchSongsUseCaseTest {
     @Test
     fun `returns success with empty items when repository returns empty list`() =
         runTest {
-            repository.result = Result.Success(PaginatedData(emptyList(), 0))
+            repository.searchResult = Result.Success(PaginatedData(emptyList(), 0))
 
             val result = useCase("query", offset = 0, limit = 20)
 
@@ -212,13 +192,31 @@ class SearchSongsUseCaseTest {
     @Test
     fun `uses max api limit when offset is zero and limit equals max`() =
         runTest {
-            repository.result = Result.Success(PaginatedData(createSongs(200), 200))
+            repository.searchResult = Result.Success(PaginatedData(createSongs(200), 200))
 
             val result = useCase("query", offset = 0, limit = 200)
 
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).hasSize(200)
+            assertThat(data.hasMorePages).isFalse()
+        }
+
+    @Test
+    fun `hasMorePages false when API returns fewer items than apiLimit`() =
+        runTest {
+            repository.searchResult = Result.Success(
+                PaginatedData(
+                    items = createSongs(15),
+                    totalAvailable = 15,
+                ),
+            )
+
+            val result = useCase("query", offset = 0, limit = 20)
+
+            assertThat(result is Result.Success).isTrue()
+            val data = (result as Result.Success).data
+            assertThat(data.items).hasSize(15)
             assertThat(data.hasMorePages).isFalse()
         }
 }

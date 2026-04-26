@@ -27,12 +27,11 @@ class SearchSongsUseCase(
         return songRepository
             .searchSongs(query.trim(), apiLimit)
             .map { data ->
-                Paginator.extractPage(
-                    allItems = data.items,
-                    offset = offset,
-                    limit = limit,
-                    totalAvailable = data.totalAvailable,
-                    maxApiLimit = MAX_API_LIMIT,
+                val items = data.items.drop(offset).take(limit)
+                val hasMorePages = data.items.size == apiLimit && (offset + items.size < MAX_API_LIMIT)
+                PaginatedResult(
+                    items = items,
+                    hasMorePages = hasMorePages,
                 )
             }
     }
