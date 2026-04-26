@@ -15,7 +15,6 @@ sealed interface UiText {
 }
 
 @Composable
-@Suppress("SpreadOperator")
 fun UiText.asString(): String =
     when (this) {
         is UiText.DynamicString -> value

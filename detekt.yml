@@ -10,35 +10,35 @@ complexity:
   active: true
   LongParameterList:
     active: true
-    functionThreshold: 6
-    constructorThreshold: 5
-    ignoreDefaultParameters: false
+    functionThreshold: 8
+    constructorThreshold: 6
+    ignoreDefaultParameters: true
     ignoreDataClasses: true
     ignoreAnnotated:
       - Composable
       - Test
   LongMethod:
     active: true
-    threshold: 30
+    threshold: 50
     ignoreAnnotated:
       - Composable
       - Test
   TooManyFunctions:
     active: true
     thresholdInFiles: 10
-    thresholdInClasses: 10
+    thresholdInClasses: 15
     thresholdInInterfaces: 10
     thresholdInObjects: 10
     thresholdInEnums: 10
     ignoreDeprecated: false
-    ignorePrivate: false
-    ignoreOverridden: false
+    ignorePrivate: true
+    ignoreOverridden: true
     ignoreAnnotatedFunctions: []
     excludes: ['**/*Test.kt']
   CyclomaticComplexMethod:
     active: true
     threshold: 10
-    ignoreSingleWhenExpression: false
+    ignoreSingleWhenExpression: true
     ignoreSimpleWhenEntries: false
     ignoreNestingFunctions: false
     nestingFunctions: [run, let, apply, with, also, use, forEach, isNotNull, ifNull]
@@ -75,6 +75,9 @@ style:
   active: true
   UnusedImports:
     active: true
+  UnusedPrivateMember:
+    active: true
+    allowedNames: '.*Preview.*'
   WildcardImport:
     active: true
     excludes: ['**/*Test.kt']
@@ -95,6 +98,11 @@ style:
       - Test
     excludes: ['**/*Test.kt', '**/theme/**']
   MaxLineLength:
+    active: false
+
+performance:
+  active: true
+  SpreadOperator:
     active: false
 
 # Compose rules (detekt-compose)

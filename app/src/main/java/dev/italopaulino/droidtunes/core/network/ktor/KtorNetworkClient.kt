@@ -86,7 +86,6 @@ class KtorNetworkClient(
         }
     }
 
-    @Suppress("CyclomaticComplexMethod")
     private fun Int.toNetworkError(): DataError.Network =
         when (this) {
             400 -> DataError.Network.BAD_REQUEST
@@ -115,7 +114,6 @@ class KtorNetworkClient(
             Result.Error(DataError.Network.SERIALIZATION)
         }
 
-    @Suppress("LongParameterList")
     private suspend fun performRequest(
         method: HttpMethod,
         route: String,

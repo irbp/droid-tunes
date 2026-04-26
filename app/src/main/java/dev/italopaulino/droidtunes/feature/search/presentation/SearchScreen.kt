@@ -73,7 +73,6 @@ fun SearchRoot(
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             is SearchEvent.ShowSnackbar -> {
-                @Suppress("SpreadOperator")
                 val message = when (event.message) {
                     is UiText.DynamicString -> event.message.value
                     is UiText.StringResource -> context.getString(
@@ -99,7 +98,6 @@ fun SearchRoot(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Suppress("LongMethod")
 fun SearchScreen(
     state: SearchState,
     snackbarHostState: SnackbarHostState,
@@ -388,7 +386,6 @@ private fun SongList(
 
 @Preview
 @Composable
-@Suppress("UnusedPrivateMember")
 private fun SearchPreview() {
     DroidTunesTheme {
         SearchScreen(

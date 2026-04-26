@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@Suppress("TooManyFunctions")
 class SearchViewModel(
     private val searchSongsUseCase: SearchSongsUseCase,
     private val songRepository: SongRepository,

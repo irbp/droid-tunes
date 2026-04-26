@@ -5,7 +5,6 @@ import dev.italopaulino.droidtunes.core.domain.Result
 import kotlin.reflect.KType
 
 interface NetworkClient {
-    @Suppress("LongParameterList")
     suspend fun <T> execute(
         method: HttpMethod,
         route: String,

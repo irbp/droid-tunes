@@ -3,7 +3,6 @@ package dev.italopaulino.droidtunes.core.presentation
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.domain.DataError
 
-@Suppress("CyclomaticComplexMethod")
 fun DataError.toUiText(): UiText =
     when (this) {
         DataError.Network.BAD_REQUEST -> UiText.StringResource(R.string.error_unknown)
