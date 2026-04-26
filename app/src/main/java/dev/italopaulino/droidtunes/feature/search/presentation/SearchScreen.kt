@@ -1,13 +1,14 @@
 package dev.italopaulino.droidtunes.feature.search.presentation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,11 +27,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -133,21 +137,27 @@ fun SearchScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black),
-        ) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = Color.Black,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
             SearchToolbar(
                 isSearchActive = state.isSearchActive,
                 onSearchIconClick = { onAction(SearchAction.OnSearchIconClick) },
             )
-
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .padding(innerPadding),
+        ) {
             AnimatedVisibility(
                 visible = state.isSearchActive,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
             ) {
                 SearchInputField(
                     query = state.query,
@@ -176,47 +186,42 @@ fun SearchScreen(
                 )
             }
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchToolbar(
     isSearchActive: Boolean,
     onSearchIconClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.songs_title),
-            color = Color.White,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        AnimatedVisibility(
-            visible = !isSearchActive,
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            IconButton(onClick = onSearchIconClick) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = stringResource(R.string.cd_search_icon),
-                    tint = Color.White,
-                )
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.songs_title),
+                color = Color.White,
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
+        actions = {
+            AnimatedVisibility(
+                visible = !isSearchActive,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                IconButton(onClick = onSearchIconClick) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = stringResource(R.string.cd_search_icon),
+                        tint = Color.White,
+                    )
+                }
             }
-        }
-    }
+        },
+        colors = topAppBarColors(
+            containerColor = Color.Black,
+        ),
+    )
 }
 
 @Composable
@@ -248,14 +253,11 @@ private fun SearchInputField(
             )
         },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = onClearClick) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(R.string.cd_clear_search),
-                        tint = Color.Gray,
-                    )
-                }
+            IconButton(onClick = onClearClick) {
+                Icon(
+                    imageVector = Icons.Default.Clear,
+                    contentDescription = stringResource(R.string.cd_clear_search),
+                )
             }
         },
         singleLine = true,
