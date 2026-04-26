@@ -12,30 +12,23 @@ import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
 import dev.italopaulino.droidtunes.feature.search.data.mapper.toEntity
 import dev.italopaulino.droidtunes.feature.search.data.mapper.toSong
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 
 class OfflineFirstAlbumRepository(
     private val localDataSource: AlbumLocalDataSource,
     private val remoteDataSource: AlbumRemoteDataSource,
 ) : AlbumRepository {
     override fun getAlbumWithSongs(collectionId: Long): Flow<AlbumWithSongs?> =
-        callbackFlow {
-            val localJob = launch {
-                localDataSource
-                    .getAlbumWithSongs(collectionId)
-                    .collect { albumWithSongs ->
-                        send(albumWithSongs)
-                    }
+        flow {
+            val cached = localDataSource.getAlbumWithSongs(collectionId).first()
+            if (cached != null) {
+                emit(cached)
             }
-
-            launch {
-                refreshAlbumFromRemote(collectionId)
-            }
-
-            awaitClose { localJob.cancel() }
+            refreshAlbumFromRemote(collectionId)
+            emitAll(localDataSource.getAlbumWithSongs(collectionId))
         }
 
     override suspend fun refreshAlbum(collectionId: Long): EmptyResult<DataError> = refreshAlbumFromRemote(collectionId)

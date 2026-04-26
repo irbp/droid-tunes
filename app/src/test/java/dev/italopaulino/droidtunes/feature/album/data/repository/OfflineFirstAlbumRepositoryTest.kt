@@ -68,7 +68,7 @@ class OfflineFirstAlbumRepositoryTest {
         }
 
     @Test
-    fun `getAlbumWithSongs emits null when no cache and fetches remote`() =
+    fun `getAlbumWithSongs emits remote data when no cache`() =
         runTest {
             local.setAlbumWithSongs(null)
 
@@ -78,12 +78,22 @@ class OfflineFirstAlbumRepositoryTest {
 
             repository.getAlbumWithSongs(1).test {
                 val first = awaitItem()
+                assertThat(first).isNotNull()
+                assertThat(first!!.album.collectionName).isEqualTo("Remote Album")
+
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `getAlbumWithSongs emits null when no cache and remote fails`() =
+        runTest {
+            local.setAlbumWithSongs(null)
+            remote.result = Result.Error(DataError.Network.SERVER_ERROR)
+
+            repository.getAlbumWithSongs(1).test {
+                val first = awaitItem()
                 assertThat(first).isNull()
-
-                val second = awaitItem()
-                assertThat(second).isNotNull()
-                assertThat(second!!.album.collectionName).isEqualTo("Remote Album")
-
                 cancelAndIgnoreRemainingEvents()
             }
         }
