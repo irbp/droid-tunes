@@ -69,6 +69,7 @@ import org.koin.androidx.compose.koinViewModel
 @Suppress("LocalContextGetResourceValueCall")
 fun SearchRoot(
     onNavigateToPlayer: (Song) -> Unit,
+    onNavigateToAlbum: (Long) -> Unit,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -101,6 +102,7 @@ fun SearchRoot(
         onMoreOptionsClick = { song ->
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
         },
+        onNavigateToAlbum = onNavigateToAlbum,
     )
 }
 
@@ -112,6 +114,7 @@ fun SearchScreen(
     onAction: (SearchAction) -> Unit,
     onSongClick: (Song) -> Unit,
     onMoreOptionsClick: (Song) -> Unit,
+    onNavigateToAlbum: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -197,7 +200,10 @@ fun SearchScreen(
             MoreOptionsBottomSheet(
                 song = song,
                 onDismiss = { onAction(SearchAction.OnDismissBottomSheet) },
-                onViewAlbumClick = { /* TODO */ },
+                onViewAlbumClick = {
+                    onAction(SearchAction.OnDismissBottomSheet)
+                    onNavigateToAlbum(song.collectionId)
+                },
             )
         }
     }
@@ -427,6 +433,7 @@ private fun SearchPreview() {
             onAction = {},
             onSongClick = {},
             onMoreOptionsClick = {},
+            onNavigateToAlbum = {},
         )
     }
 }

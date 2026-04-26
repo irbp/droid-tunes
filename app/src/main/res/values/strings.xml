@@ -16,4 +16,6 @@
     <string name="error_empty_query">Search query cannot be empty</string>
     <string name="view_album">View album</string>
     <string name="cd_view_album">View album</string>
+    <string name="cd_back_button">Back</string>
+    <string name="empty_album">No songs found for this album</string>
 </resources>
