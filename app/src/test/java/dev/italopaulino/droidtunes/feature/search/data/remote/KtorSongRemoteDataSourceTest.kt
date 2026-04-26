@@ -41,7 +41,7 @@ class KtorSongRemoteDataSourceTest {
                         "trackName": "Hello",
                         "artistName": "Adele",
                         "collectionName": "25",
-                        "artworkUrl100": "https://artwork.com/100.jpg",
+                        "artworkUrl100": "https://artwork.com/100x100bb.jpg",
                         "previewUrl": "https://preview.com/hello.mp3",
                         "trackTimeMillis": 200000
                     }
@@ -66,6 +66,7 @@ class KtorSongRemoteDataSourceTest {
             assertThat(data.totalAvailable).isEqualTo(1)
             assertThat(data.items.first().trackId).isEqualTo(123)
             assertThat(data.items.first().trackName).isEqualTo("Hello")
+            assertThat(data.items.first().artworkUrl100).isEqualTo("https://artwork.com/100x100bb.jpg")
         }
 
     @Test

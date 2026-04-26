@@ -8,4 +8,5 @@ fun Song.toSongUi(): SongUi =
         trackName = trackName,
         artistName = artistName,
         artworkUrl100 = artworkUrl100,
+        artworkUrl600 = artworkUrl600,
     )

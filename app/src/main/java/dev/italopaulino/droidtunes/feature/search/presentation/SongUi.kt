@@ -5,4 +5,5 @@ data class SongUi(
     val trackName: String,
     val artistName: String,
     val artworkUrl100: String,
+    val artworkUrl600: String,
 )

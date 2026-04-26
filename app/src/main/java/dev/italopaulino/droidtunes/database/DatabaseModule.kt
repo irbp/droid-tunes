@@ -12,7 +12,8 @@ val databaseModule = module {
                 androidContext(),
                 AppDatabase::class.java,
                 "droidtunes_database",
-            ).build()
+            ).fallbackToDestructiveMigration(true)
+            .build()
     }
     single<SongDao> { get<AppDatabase>().songDao() }
 }

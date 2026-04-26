@@ -57,6 +57,7 @@ class SearchViewModelTest {
                 artistName = "Artist",
                 collectionName = "Album",
                 artworkUrl100 = "url",
+                artworkUrl600 = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
             )
@@ -339,7 +340,7 @@ class SearchViewModelTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        Song(1, "First", "Artist", "Album", "url", "preview", 100),
+                        Song(1, "First", "Artist", "Album", "url", "url600", "preview", 100),
                     ),
                     totalAvailable = 1,
                 ),
@@ -351,7 +352,7 @@ class SearchViewModelTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        Song(2, "Refreshed", "Artist", "Album", "url", "preview", 100),
+                        Song(2, "Refreshed", "Artist", "Album", "url", "url600", "preview", 100),
                     ),
                     totalAvailable = 1,
                 ),
@@ -569,7 +570,7 @@ class SearchViewModelTest {
     @Test
     fun `on more options click sets selected song`() =
         runTest {
-            val song = SongUi(1, "Song", "Artist", "url")
+            val song = SongUi(1, "Song", "Artist", "url", "url600")
 
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
@@ -582,7 +583,7 @@ class SearchViewModelTest {
     @Test
     fun `on dismiss bottom sheet clears selected song`() =
         runTest {
-            val song = SongUi(1, "Song", "Artist", "url")
+            val song = SongUi(1, "Song", "Artist", "url", "url600")
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
             viewModel.onAction(SearchAction.OnDismissBottomSheet)

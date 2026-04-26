@@ -47,6 +47,7 @@ class SearchSongsUseCaseTest {
                 artistName = "Artist",
                 collectionName = "Album",
                 artworkUrl100 = "url",
+                artworkUrl600 = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
             )

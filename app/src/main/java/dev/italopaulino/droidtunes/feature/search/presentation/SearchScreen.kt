@@ -418,8 +418,8 @@ private fun SearchPreview() {
                 isSearchActive = true,
                 query = "Purple",
                 songs = listOf(
-                    SongUi(1, "Purple Rain", "Prince", ""),
-                    SongUi(2, "Power Of Equality", "Red Hot Chili Peppers", ""),
+                    SongUi(1, "Purple Rain", "Prince", "", ""),
+                    SongUi(2, "Power Of Equality", "Red Hot Chili Peppers", "", ""),
                 ),
             ),
             snackbarHostState = SnackbarHostState(),

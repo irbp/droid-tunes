@@ -15,7 +15,7 @@ class SongMapperTest {
             trackName = "Song Name",
             artistName = "Artist",
             collectionName = "Album",
-            artworkUrl100 = "https://artwork.com/100.jpg",
+            artworkUrl100 = "https://artwork.com/100x100bb.jpg",
             previewUrl = "https://preview.com/song.mp3",
             trackTimeMillis = 200_000,
         )
@@ -26,7 +26,8 @@ class SongMapperTest {
         assertThat(domain.trackName).isEqualTo("Song Name")
         assertThat(domain.artistName).isEqualTo("Artist")
         assertThat(domain.collectionName).isEqualTo("Album")
-        assertThat(domain.artworkUrl100).isEqualTo("https://artwork.com/100.jpg")
+        assertThat(domain.artworkUrl100).isEqualTo("https://artwork.com/100x100bb.jpg")
+        assertThat(domain.artworkUrl600).isEqualTo("https://artwork.com/600x600bb.jpg")
         assertThat(domain.previewUrl).isEqualTo("https://preview.com/song.mp3")
         assertThat(domain.trackTimeMillis).isEqualTo(200_000)
     }
@@ -39,6 +40,7 @@ class SongMapperTest {
             artistName = "Singer",
             collectionName = "Collection",
             artworkUrl100 = "https://artwork.com/200.jpg",
+            artworkUrl600 = "https://artwork.com/600.jpg",
             previewUrl = "https://preview.com/track.mp3",
             trackTimeMillis = 300_000,
             searchQuery = "query",
@@ -51,6 +53,7 @@ class SongMapperTest {
         assertThat(domain.artistName).isEqualTo("Singer")
         assertThat(domain.collectionName).isEqualTo("Collection")
         assertThat(domain.artworkUrl100).isEqualTo("https://artwork.com/200.jpg")
+        assertThat(domain.artworkUrl600).isEqualTo("https://artwork.com/600.jpg")
         assertThat(domain.previewUrl).isEqualTo("https://preview.com/track.mp3")
         assertThat(domain.trackTimeMillis).isEqualTo(300_000)
     }
@@ -63,6 +66,7 @@ class SongMapperTest {
             artistName = "My Artist",
             collectionName = "My Album",
             artworkUrl100 = "https://artwork.com/300.jpg",
+            artworkUrl600 = "https://artwork.com/600.jpg",
             previewUrl = "https://preview.com/my.mp3",
             trackTimeMillis = 400_000,
         )
@@ -74,6 +78,7 @@ class SongMapperTest {
         assertThat(entity.artistName).isEqualTo("My Artist")
         assertThat(entity.collectionName).isEqualTo("My Album")
         assertThat(entity.artworkUrl100).isEqualTo("https://artwork.com/300.jpg")
+        assertThat(entity.artworkUrl600).isEqualTo("https://artwork.com/600.jpg")
         assertThat(entity.previewUrl).isEqualTo("https://preview.com/my.mp3")
         assertThat(entity.trackTimeMillis).isEqualTo(400_000)
         assertThat(entity.searchQuery).isEqualTo("my search")
@@ -86,7 +91,7 @@ class SongMapperTest {
             trackName = "Roundtrip",
             artistName = "Artist",
             collectionName = "Album",
-            artworkUrl100 = "https://artwork.com/999.jpg",
+            artworkUrl100 = "https://artwork.com/100x100bb.jpg",
             previewUrl = "https://preview.com/999.mp3",
             trackTimeMillis = 500_000,
         )
@@ -97,7 +102,8 @@ class SongMapperTest {
         assertThat(entity.trackName).isEqualTo("Roundtrip")
         assertThat(entity.artistName).isEqualTo("Artist")
         assertThat(entity.collectionName).isEqualTo("Album")
-        assertThat(entity.artworkUrl100).isEqualTo("https://artwork.com/999.jpg")
+        assertThat(entity.artworkUrl100).isEqualTo("https://artwork.com/100x100bb.jpg")
+        assertThat(entity.artworkUrl600).isEqualTo("https://artwork.com/600x600bb.jpg")
         assertThat(entity.previewUrl).isEqualTo("https://preview.com/999.mp3")
         assertThat(entity.trackTimeMillis).isEqualTo(500_000)
         assertThat(entity.searchQuery).isEqualTo("query")

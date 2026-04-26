@@ -17,6 +17,8 @@ data class SongEntity(
     val collectionName: String,
     @ColumnInfo(name = "artwork_url_100")
     val artworkUrl100: String,
+    @ColumnInfo(name = "artwork_url_600")
+    val artworkUrl600: String,
     @ColumnInfo(name = "preview_url")
     val previewUrl: String,
     @ColumnInfo(name = "track_time_millis")

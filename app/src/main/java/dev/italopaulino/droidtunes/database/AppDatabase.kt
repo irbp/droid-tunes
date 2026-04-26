@@ -7,7 +7,7 @@ import dev.italopaulino.droidtunes.feature.search.data.local.SongDao
 
 @Database(
     entities = [SongEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
