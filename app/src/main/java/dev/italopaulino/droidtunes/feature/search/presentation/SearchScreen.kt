@@ -119,7 +119,7 @@ fun SearchScreen(
             val layoutInfo = lazyListState.layoutInfo
             val totalItems = layoutInfo.totalItemsCount
             val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            totalItems > 0 && lastVisibleItem >= totalItems - 3
+            totalItems > 0 && lastVisibleItem >= totalItems - 5
         }
     }
 
@@ -333,15 +333,7 @@ private fun SongList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {
-        if (!state.isSearchActive && state.query.isBlank() && state.recentlyPlayed.isNotEmpty()) {
-            item(key = "recently_played_header") {
-                Text(
-                    text = stringResource(R.string.recently_played_title),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
+        if (!state.isSearchActive && state.recentlyPlayed.isNotEmpty()) {
             items(
                 count = state.recentlyPlayed.size,
                 key = { index -> state.recentlyPlayed[index].trackId },
