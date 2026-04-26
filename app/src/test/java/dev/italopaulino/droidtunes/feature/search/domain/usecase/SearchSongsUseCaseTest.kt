@@ -8,9 +8,9 @@ import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.feature.search.domain.SearchError
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -26,10 +26,12 @@ class SearchSongsUseCaseTest {
                 trackName = "Song $it",
                 artistName = "Artist",
                 collectionName = "Album",
+                collectionId = 0L,
                 artworkUrlSmall = "url",
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                trackNumber = it,
             )
         }
 

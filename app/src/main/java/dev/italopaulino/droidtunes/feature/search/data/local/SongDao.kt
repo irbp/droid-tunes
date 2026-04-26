@@ -12,6 +12,9 @@ interface SongDao {
     @Query("SELECT * FROM songs WHERE search_query = :query COLLATE NOCASE ORDER BY timestamp DESC")
     fun getSongsByQuery(query: String): Flow<List<SongEntity>>
 
+    @Query("SELECT * FROM songs WHERE collection_id = :collectionId ORDER BY track_number ASC")
+    fun getSongsByCollectionId(collectionId: Long): Flow<List<SongEntity>>
+
     @Query("SELECT * FROM songs ORDER BY timestamp DESC LIMIT 20")
     fun getRecentlyPlayed(): Flow<List<SongEntity>>
 

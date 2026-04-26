@@ -3,13 +3,13 @@ package dev.italopaulino.droidtunes.feature.search.data.repository
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.map
+import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.onSuccess
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.feature.search.data.local.SongLocalDataSource
 import dev.italopaulino.droidtunes.feature.search.data.mapper.toEntity
 import dev.italopaulino.droidtunes.feature.search.data.mapper.toSong
 import dev.italopaulino.droidtunes.feature.search.data.remote.SongRemoteDataSource
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 import dev.italopaulino.droidtunes.feature.search.domain.repository.SongRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
@@ -29,7 +29,7 @@ class OfflineFirstSongRepository(
             .onSuccess { data ->
                 localDataSource.saveSongs(
                     query = query,
-                    songs = data.items.map { it.toSong().toEntity(query) },
+                    songs = data.items.map { it.toSong().toEntity(searchQuery = query) },
                 )
             }
 

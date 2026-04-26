@@ -2,8 +2,8 @@ package dev.italopaulino.droidtunes.feature.search.domain.repository
 
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 import kotlinx.coroutines.flow.Flow
 
 interface SongRepository {

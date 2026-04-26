@@ -13,6 +13,14 @@ class FakeSongDao : SongDao {
 
     override fun getSongsByQuery(query: String): Flow<List<SongEntity>> = songs.map { list -> list.filter { it.searchQuery == query } }
 
+    override fun getSongsByCollectionId(collectionId: Long): Flow<List<SongEntity>> =
+        songs.map { list ->
+            list.filter {
+                it.collectionId ==
+                    collectionId
+            }
+        }
+
     override fun getRecentlyPlayed(): Flow<List<SongEntity>> = songs.map { it.take(RECENTLY_PLAYED_LIMIT) }
 
     override suspend fun insertAll(newSongs: List<SongEntity>) {

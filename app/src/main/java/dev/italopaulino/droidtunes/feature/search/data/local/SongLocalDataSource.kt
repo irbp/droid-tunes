@@ -11,7 +11,7 @@ interface SongLocalDataSource {
     fun getRecentlyPlayed(): Flow<List<SongEntity>>
 
     suspend fun saveSongs(
-        query: String,
+        query: String?,
         songs: List<SongEntity>,
     ): EmptyResult<DataError.Local>
 

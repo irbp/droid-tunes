@@ -15,7 +15,9 @@ data class SongDto(
     @SerialName("trackName") val trackName: String,
     @SerialName("artistName") val artistName: String? = null,
     @SerialName("collectionName") val collectionName: String? = null,
+    @SerialName("collectionId") val collectionId: Long? = null,
     @SerialName("artworkUrl100") val artworkUrlSmall: String? = null,
     @SerialName("previewUrl") val previewUrl: String? = null,
     @SerialName("trackTimeMillis") val trackTimeMillis: Long? = null,
+    @SerialName("trackNumber") val trackNumber: Int? = null,
 )

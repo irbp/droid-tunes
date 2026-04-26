@@ -10,9 +10,9 @@ import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.core.presentation.UiText
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.SearchSongsUseCase
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
@@ -54,10 +54,12 @@ class SearchViewModelTest {
                 trackName = "Song $it",
                 artistName = "Artist",
                 collectionName = "Album",
+                collectionId = 0L,
                 artworkUrlSmall = "url",
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                trackNumber = it,
             )
         }
 
@@ -338,7 +340,7 @@ class SearchViewModelTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        Song(1, "First", "Artist", "Album", "url", "url600", "preview", 100),
+                        Song(1, "First", "Artist", "Album", 0L, "url", "url600", "preview", 100, 1),
                     ),
                     totalAvailable = 1,
                 ),
@@ -350,7 +352,7 @@ class SearchViewModelTest {
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
                     items = listOf(
-                        Song(2, "Refreshed", "Artist", "Album", "url", "url600", "preview", 100),
+                        Song(2, "Refreshed", "Artist", "Album", 0L, "url", "url600", "preview", 100, 2),
                     ),
                     totalAvailable = 1,
                 ),
@@ -568,7 +570,7 @@ class SearchViewModelTest {
     @Test
     fun `on more options click sets selected song`() =
         runTest {
-            val song = Song(1, "Song", "Artist", "Album", "url", "url600", "preview", 100)
+            val song = Song(1, "Song", "Artist", "Album", 0L, "url", "url600", "preview", 100, 1)
 
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
@@ -581,7 +583,7 @@ class SearchViewModelTest {
     @Test
     fun `on dismiss bottom sheet clears selected song`() =
         runTest {
-            val song = Song(1, "Song", "Artist", "Album", "url", "url600", "preview", 100)
+            val song = Song(1, "Song", "Artist", "Album", 0L, "url", "url600", "preview", 100, 1)
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
             viewModel.onAction(SearchAction.OnDismissBottomSheet)

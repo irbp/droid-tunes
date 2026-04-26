@@ -18,11 +18,11 @@ class RoomSongLocalDataSource(
     override fun getRecentlyPlayed(): Flow<List<SongEntity>> = songDao.getRecentlyPlayed()
 
     override suspend fun saveSongs(
-        query: String,
+        query: String?,
         songs: List<SongEntity>,
     ): EmptyResult<DataError.Local> =
         try {
-            songDao.deleteByQuery(query)
+            query?.let { songDao.deleteByQuery(it) }
             songDao.insertAll(songs)
             Result.Success(Unit)
         } catch (e: SQLiteException) {

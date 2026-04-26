@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.italopaulino.droidtunes.R
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
+import dev.italopaulino.droidtunes.core.domain.model.Song
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

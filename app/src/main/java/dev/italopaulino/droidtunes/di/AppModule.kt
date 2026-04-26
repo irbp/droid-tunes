@@ -2,6 +2,7 @@ package dev.italopaulino.droidtunes.di
 
 import dev.italopaulino.droidtunes.core.di.networkModule
 import dev.italopaulino.droidtunes.database.databaseModule
+import dev.italopaulino.droidtunes.feature.album.data.di.albumModule
 import dev.italopaulino.droidtunes.feature.search.data.di.searchModule
 import dev.italopaulino.droidtunes.feature.search.presentation.searchPresentationModule
 
@@ -10,4 +11,5 @@ val appModule = listOf(
     databaseModule,
     searchModule,
     searchPresentationModule,
+    albumModule,
 )

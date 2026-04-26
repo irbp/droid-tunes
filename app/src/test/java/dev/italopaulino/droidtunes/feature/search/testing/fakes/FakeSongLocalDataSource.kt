@@ -22,11 +22,11 @@ class FakeSongLocalDataSource : SongLocalDataSource {
     override fun getRecentlyPlayed(): Flow<List<SongEntity>> = MutableStateFlow(songs.value.take(RECENTLY_PLAYED_LIMIT))
 
     override suspend fun saveSongs(
-        query: String,
+        query: String?,
         songs: List<SongEntity>,
     ): Result<Unit, DataError.Local> {
         saveCallCount++
-        val updated = this.songs.value.filter { it.searchQuery != query } + songs
+        val updated = this.songs.value.filter { query == null || it.searchQuery != query } + songs
         this.songs.value = updated
         return Result.Success(Unit)
     }

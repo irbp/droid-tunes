@@ -56,9 +56,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
+import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 import dev.italopaulino.droidtunes.feature.search.presentation.components.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.feature.search.presentation.components.SongItem
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
@@ -419,8 +419,8 @@ private fun SearchPreview() {
                 isSearchActive = true,
                 query = "Purple",
                 songs = listOf(
-                    Song(1, "Purple Rain", "Prince", "Album", "", "", "", 0),
-                    Song(2, "Power Of Equality", "Red Hot Chili Peppers", "Album", "", "", "", 0),
+                    Song(1, "Purple Rain", "Prince", "Album", 0L, "", "", "", 0, 1),
+                    Song(2, "Power Of Equality", "Red Hot Chili Peppers", "Album", 0L, "", "", "", 0, 2),
                 ),
             ),
             snackbarHostState = SnackbarHostState(),

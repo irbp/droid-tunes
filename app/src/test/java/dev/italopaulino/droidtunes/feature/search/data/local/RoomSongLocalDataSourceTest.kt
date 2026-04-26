@@ -27,6 +27,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
 
@@ -50,6 +52,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
             dataSource.saveSongs("query", listOf(entity))
@@ -72,6 +76,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
             dataSource.saveSongs("query", listOf(entity))
@@ -94,6 +100,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
             val newEntity = SongEntity(
@@ -105,6 +113,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
             dataSource.saveSongs("query", listOf(oldEntity))
@@ -128,6 +138,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
             val entity2 = SongEntity(
@@ -139,6 +151,8 @@ class RoomSongLocalDataSourceTest {
                 artworkUrlLarge = "url600",
                 previewUrl = "preview",
                 trackTimeMillis = 100,
+                collectionId = 0L,
+                trackNumber = 0,
                 searchQuery = "query",
             )
 
@@ -167,6 +181,8 @@ class RoomSongLocalDataSourceTest {
                     artworkUrlLarge = "url600",
                     previewUrl = "preview",
                     trackTimeMillis = 100,
+                    collectionId = 0L,
+                    trackNumber = 0,
                     searchQuery = "query",
                 )
             }

@@ -1,7 +1,7 @@
 package dev.italopaulino.droidtunes.feature.search.presentation
 
+import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.UiText
-import dev.italopaulino.droidtunes.feature.search.domain.model.Song
 
 data class SearchState(
     val query: String = "",

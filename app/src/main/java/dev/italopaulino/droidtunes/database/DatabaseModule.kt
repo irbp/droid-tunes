@@ -1,6 +1,7 @@
 package dev.italopaulino.droidtunes.database
 
 import androidx.room.Room
+import dev.italopaulino.droidtunes.feature.album.data.local.AlbumDao
 import dev.italopaulino.droidtunes.feature.search.data.local.SongDao
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -16,4 +17,5 @@ val databaseModule = module {
             .build()
     }
     single<SongDao> { get<AppDatabase>().songDao() }
+    single<AlbumDao> { get<AppDatabase>().albumDao() }
 }
