@@ -21,7 +21,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.italopaulino.droidtunes.R
@@ -40,7 +39,7 @@ fun MoreOptionsBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF2A2A2A),
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
         properties = ModalBottomSheetProperties(
             isAppearanceLightStatusBars = false,
             isAppearanceLightNavigationBars = false,
@@ -56,7 +55,7 @@ fun MoreOptionsBottomSheet(
         ) {
             Text(
                 text = song.trackName,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -65,13 +64,13 @@ fun MoreOptionsBottomSheet(
 
             Text(
                 text = song.artistName,
-                color = Color.LightGray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            HorizontalDivider(color = Color.Gray)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -79,7 +78,7 @@ fun MoreOptionsBottomSheet(
                 headlineContent = {
                     Text(
                         text = stringResource(R.string.view_album),
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 },
@@ -87,12 +86,10 @@ fun MoreOptionsBottomSheet(
                     Icon(
                         imageVector = Icons.Default.Album,
                         contentDescription = stringResource(R.string.cd_view_album),
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 },
-                colors = ListItemDefaults.colors(
-                    containerColor = Color.Transparent,
-                ),
+                colors = ListItemDefaults.colors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onViewAlbumClick),
