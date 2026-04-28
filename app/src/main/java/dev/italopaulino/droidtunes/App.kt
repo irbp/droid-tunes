@@ -9,6 +9,8 @@ import androidx.navigation.compose.rememberNavController
 import dev.italopaulino.droidtunes.di.appModule
 import dev.italopaulino.droidtunes.feature.album.presentation.AlbumRoute
 import dev.italopaulino.droidtunes.feature.album.presentation.albumGraph
+import dev.italopaulino.droidtunes.feature.player.presentation.PlayerRoute
+import dev.italopaulino.droidtunes.feature.player.presentation.playerGraph
 import dev.italopaulino.droidtunes.feature.search.presentation.SearchGraphRoute
 import dev.italopaulino.droidtunes.feature.search.presentation.searchGraph
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
@@ -55,12 +57,20 @@ fun App(modifier: Modifier = Modifier) {
                 },
             ) {
                 searchGraph(
-                    onNavigateToPlayer = { /* TODO */ },
+                    onNavigateToPlayer = { collectionId, trackId ->
+                        navController.navigate(PlayerRoute(collectionId, trackId))
+                    },
                     onNavigateToAlbum = { collectionId ->
                         navController.navigate(AlbumRoute(collectionId))
                     },
                 )
                 albumGraph(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToPlayer = { collectionId, trackId ->
+                        navController.navigate(PlayerRoute(collectionId, trackId))
+                    },
+                )
+                playerGraph(
                     onNavigateBack = { navController.popBackStack() },
                 )
             }

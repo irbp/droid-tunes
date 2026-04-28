@@ -11,10 +11,10 @@ import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
+import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
+import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
 import dev.italopaulino.droidtunes.core.testing.fixtures.songs
-import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumRepository
-import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbum
-import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumWithSongs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

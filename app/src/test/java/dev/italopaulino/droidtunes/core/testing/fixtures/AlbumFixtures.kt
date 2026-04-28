@@ -1,8 +1,8 @@
-package dev.italopaulino.droidtunes.feature.album.testing.fixtures
+package dev.italopaulino.droidtunes.core.testing.fixtures
 
+import dev.italopaulino.droidtunes.core.domain.model.Album
+import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.feature.album.domain.model.Album
-import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
 
 fun anAlbum(
     collectionId: Long = 1L,

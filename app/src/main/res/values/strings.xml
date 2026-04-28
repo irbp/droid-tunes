@@ -18,4 +18,12 @@
     <string name="cd_view_album">View album</string>
     <string name="cd_back_button">Back</string>
     <string name="empty_album">No songs found for this album</string>
+    <string name="player_title">Now playing</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_repeat">Repeat</string>
+    <string name="cd_repeat_enabled">Repeat enabled</string>
+    <string name="cd_player_artwork">Album art</string>
 </resources>

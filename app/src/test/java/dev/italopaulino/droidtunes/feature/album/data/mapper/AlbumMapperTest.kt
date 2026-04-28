@@ -2,7 +2,7 @@ package dev.italopaulino.droidtunes.feature.album.data.mapper
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbum
+import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumDto
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
 import org.junit.Test

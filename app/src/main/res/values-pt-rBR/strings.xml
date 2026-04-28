@@ -17,4 +17,12 @@
     <string name="cd_view_album">Ver álbum</string>
     <string name="cd_back_button">Voltar</string>
     <string name="empty_album">Nenhuma música encontrada para este álbum</string>
+    <string name="player_title">Tocando agora</string>
+    <string name="cd_play">Reproduzir</string>
+    <string name="cd_pause">Pausar</string>
+    <string name="cd_previous">Anterior</string>
+    <string name="cd_next">Próxima</string>
+    <string name="cd_repeat">Repetir</string>
+    <string name="cd_repeat_enabled">Repetir ativado</string>
+    <string name="cd_player_artwork">Capa do álbum</string>
 </resources>

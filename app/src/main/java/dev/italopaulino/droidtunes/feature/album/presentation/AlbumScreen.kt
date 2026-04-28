@@ -52,11 +52,11 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import dev.italopaulino.droidtunes.R
+import dev.italopaulino.droidtunes.core.domain.model.Album
+import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
-import dev.italopaulino.droidtunes.feature.album.domain.model.Album
-import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -64,6 +64,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun AlbumRoot(
     onNavigateBack: () -> Unit,
+    onNavigateToPlayer: (Long, Long) -> Unit,
     viewModel: AlbumViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -93,6 +94,7 @@ fun AlbumRoot(
         snackbarHostState = snackbarHostState,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
+        onNavigateToPlayer = onNavigateToPlayer,
     )
 }
 
@@ -103,6 +105,7 @@ fun AlbumScreen(
     snackbarHostState: SnackbarHostState,
     onAction: (AlbumAction) -> Unit,
     onNavigateBack: () -> Unit,
+    onNavigateToPlayer: (Long, Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -172,6 +175,7 @@ fun AlbumScreen(
                         albumWithSongs = state.albumWithSongs!!,
                         listState = listState,
                         scrollProgress = scrollProgress,
+                        onNavigateToPlayer = onNavigateToPlayer,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -248,6 +252,7 @@ private fun AlbumContent(
     albumWithSongs: AlbumWithSongs,
     listState: LazyListState,
     scrollProgress: Float,
+    onNavigateToPlayer: (Long, Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -269,6 +274,7 @@ private fun AlbumContent(
             val song = albumWithSongs.songs[index]
             AlbumSongItem(
                 song = song,
+                onClick = { onNavigateToPlayer(song.collectionId, song.trackId) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -329,12 +335,13 @@ private fun AlbumHeader(
 @Composable
 private fun AlbumSongItem(
     song: Song,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = { /* TODO - navigate to player */ })
+            .clickable(onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -427,6 +434,7 @@ private fun AlbumPreview() {
             snackbarHostState = SnackbarHostState(),
             onAction = {},
             onNavigateBack = {},
+            onNavigateToPlayer = { _, _ -> },
         )
     }
 }

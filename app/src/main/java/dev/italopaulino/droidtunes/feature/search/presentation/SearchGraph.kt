@@ -5,14 +5,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 
 fun NavGraphBuilder.searchGraph(
-    onNavigateToPlayer: (String) -> Unit,
+    onNavigateToPlayer: (Long, Long) -> Unit,
     onNavigateToAlbum: (Long) -> Unit,
 ) {
     navigation<SearchGraphRoute>(startDestination = SearchRoute) {
         composable<SearchRoute> {
             SearchRoot(
-                onNavigateToPlayer = { songUi ->
-                    onNavigateToPlayer(songUi.trackId.toString())
+                onNavigateToPlayer = { song ->
+                    onNavigateToPlayer(song.collectionId, song.trackId)
                 },
                 onNavigateToAlbum = onNavigateToAlbum,
             )

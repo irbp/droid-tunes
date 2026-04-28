@@ -1,10 +1,10 @@
-package dev.italopaulino.droidtunes.feature.album.testing.fakes
+package dev.italopaulino.droidtunes.core.testing.fakes
 
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
+import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.core.domain.repository.AlbumRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

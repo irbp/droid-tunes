@@ -10,11 +10,11 @@ import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
+import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
+import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumLocalDataSource
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumRemoteDataSource
-import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumDto
-import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumWithSongs
 import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongDto
 import kotlinx.coroutines.test.runTest
 import org.junit.Test

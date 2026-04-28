@@ -1,8 +1,8 @@
-package dev.italopaulino.droidtunes.feature.album.domain.repository
+package dev.italopaulino.droidtunes.core.domain.repository
 
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
-import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import kotlinx.coroutines.flow.Flow
 
 interface AlbumRepository {
