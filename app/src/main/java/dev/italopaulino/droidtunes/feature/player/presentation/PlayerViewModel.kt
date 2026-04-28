@@ -3,7 +3,6 @@ package dev.italopaulino.droidtunes.feature.player.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.usecase.GetAlbumWithSongsUseCase
 import kotlinx.coroutines.Job
@@ -22,9 +21,8 @@ class PlayerViewModel(
     private val getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-    private val route = savedStateHandle.toRoute<PlayerRoute>()
-    private val collectionId = route.collectionId
-    private val trackId = route.trackId
+    private val collectionId = checkNotNull(savedStateHandle.get<Long>("collectionId"))
+    private val trackId = checkNotNull(savedStateHandle.get<Long>("trackId"))
 
     private val _state = MutableStateFlow(PlayerState())
     val state: StateFlow<PlayerState> = _state.asStateFlow()
