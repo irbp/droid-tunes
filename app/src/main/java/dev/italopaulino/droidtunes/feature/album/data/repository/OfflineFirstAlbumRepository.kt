@@ -2,6 +2,7 @@ package dev.italopaulino.droidtunes.feature.album.data.repository
 
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
+import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.asEmptyResult
 import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.onSuccess
@@ -33,8 +34,11 @@ class OfflineFirstAlbumRepository(
 
     override suspend fun refreshAlbum(collectionId: Long): EmptyResult<DataError> = refreshAlbumFromRemote(collectionId)
 
-    private suspend fun refreshAlbumFromRemote(collectionId: Long): EmptyResult<DataError> =
-        remoteDataSource
+    private suspend fun refreshAlbumFromRemote(collectionId: Long): EmptyResult<DataError> {
+        if (collectionId <= 0L) {
+            return Result.Success(Unit)
+        }
+        return remoteDataSource
             .fetchAlbumWithSongs(collectionId)
             .onSuccess { (albumDto, songDtos) ->
                 val album = albumDto.toAlbum()
@@ -43,4 +47,5 @@ class OfflineFirstAlbumRepository(
                 }
                 localDataSource.saveAlbumWithSongs(album.toEntity(), songs)
             }.asEmptyResult()
+    }
 }

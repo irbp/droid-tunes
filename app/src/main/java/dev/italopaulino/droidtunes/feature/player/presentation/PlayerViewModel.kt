@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.core.domain.usecase.GetAlbumWithSongsUseCase
+import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 private const val TIMER_INTERVAL_MS = 1000L
 
 class PlayerViewModel(
-    private val getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase,
+    private val getPlayerPlaylistUseCase: GetPlayerPlaylistUseCase,
     private val markSongAsPlayedUseCase: MarkSongAsPlayedUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -39,7 +39,7 @@ class PlayerViewModel(
             markSongAsPlayedUseCase(trackId)
         }
         viewModelScope.launch {
-            getAlbumWithSongsUseCase(collectionId)
+            getPlayerPlaylistUseCase(collectionId, trackId)
                 .collect { albumWithSongs ->
                     if (albumWithSongs == null || albumWithSongs.songs.isEmpty()) {
                         _state.update {

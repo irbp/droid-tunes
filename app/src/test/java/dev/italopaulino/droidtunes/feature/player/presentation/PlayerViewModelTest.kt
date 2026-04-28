@@ -11,10 +11,10 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.core.domain.usecase.GetAlbumWithSongsUseCase
 import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
+import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +38,7 @@ class PlayerViewModelTest {
     private lateinit var fakeRepository: FakeAlbumRepository
     private lateinit var fakeSongRepository: FakeSongRepository
     private lateinit var markSongAsPlayedUseCase: MarkSongAsPlayedUseCase
-    private lateinit var getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase
+    private lateinit var getPlayerPlaylistUseCase: GetPlayerPlaylistUseCase
 
     @Before
     fun setUp() {
@@ -47,7 +47,7 @@ class PlayerViewModelTest {
         fakeRepository = FakeAlbumRepository()
         fakeSongRepository = FakeSongRepository()
         markSongAsPlayedUseCase = MarkSongAsPlayedUseCase(fakeSongRepository)
-        getAlbumWithSongsUseCase = GetAlbumWithSongsUseCase(fakeRepository)
+        getPlayerPlaylistUseCase = GetPlayerPlaylistUseCase(fakeRepository, fakeSongRepository)
     }
 
     @After
@@ -83,13 +83,17 @@ class PlayerViewModelTest {
         }
 
     private inline fun testWithViewModel(
+        collectionId: Long = 1L,
         trackId: Long = 1L,
         crossinline block: suspend TestScope.(PlayerViewModel) -> Unit,
     ) = runTest(testDispatcher) {
         val viewModel = PlayerViewModel(
-            getAlbumWithSongsUseCase = getAlbumWithSongsUseCase,
+            getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
             markSongAsPlayedUseCase = markSongAsPlayedUseCase,
-            savedStateHandle = createSavedStateHandle(trackId = trackId),
+            savedStateHandle = createSavedStateHandle(
+                collectionId = collectionId,
+                trackId = trackId,
+            ),
         )
         try {
             block(viewModel)
@@ -108,6 +112,77 @@ class PlayerViewModelTest {
                 assertThat(state.isLoading).isTrue()
                 assertThat(state.albumWithSongs).isNull()
             }
+        }
+
+    // endregion
+
+    // region No Album (single song)
+
+    @Test
+    fun `song without album loads as single item playlist`() =
+        runTest(testDispatcher) {
+            val viewModel = PlayerViewModel(
+                getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
+                markSongAsPlayedUseCase = markSongAsPlayedUseCase,
+                savedStateHandle = createSavedStateHandle(collectionId = 99L, trackId = 5L),
+            )
+            val song = Song(
+                trackId = 5L,
+                trackName = "Standalone Song",
+                artistName = "Artist",
+                collectionName = "",
+                collectionId = 0L,
+                artworkUrlSmall = "url",
+                artworkUrlLarge = "url600",
+                previewUrl = "preview",
+                trackTimeMillis = 5000L,
+                trackNumber = 1,
+            )
+
+            viewModel.state.test {
+                val initialState = awaitItem()
+                assertThat(initialState.isLoading).isTrue()
+
+                fakeRepository.emitAlbum(null)
+                fakeSongRepository.emitSongByTrackId(song)
+                runCurrent()
+
+                val updatedState = awaitItem()
+                assertThat(updatedState.isLoading).isFalse()
+                assertThat(updatedState.isEmptyState).isFalse()
+                assertThat(updatedState.currentSong?.trackId).isEqualTo(5L)
+                assertThat(updatedState.currentSong?.trackName).isEqualTo("Standalone Song")
+                assertThat(updatedState.isPlaying).isTrue()
+                assertThat(updatedState.hasNext).isFalse()
+                assertThat(updatedState.hasPrevious).isFalse()
+            }
+
+            viewModel.viewModelScope.cancel()
+        }
+
+    @Test
+    fun `null song without album shows empty state`() =
+        runTest(testDispatcher) {
+            val viewModel = PlayerViewModel(
+                getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
+                markSongAsPlayedUseCase = markSongAsPlayedUseCase,
+                savedStateHandle = createSavedStateHandle(collectionId = 99L, trackId = 5L),
+            )
+
+            viewModel.state.test {
+                val initialState = awaitItem()
+                assertThat(initialState.isLoading).isTrue()
+
+                fakeRepository.emitAlbum(null)
+                fakeSongRepository.emitSongByTrackId(null)
+                runCurrent()
+
+                val state = awaitItem()
+                assertThat(state.isEmptyState).isTrue()
+                assertThat(state.isLoading).isFalse()
+            }
+
+            viewModel.viewModelScope.cancel()
         }
 
     // endregion
@@ -181,6 +256,7 @@ class PlayerViewModelTest {
             viewModel.state.test {
                 awaitItem() // loading
                 fakeRepository.emitAlbum(null)
+                fakeSongRepository.emitSongByTrackId(null)
                 runCurrent()
 
                 val state = awaitItem()

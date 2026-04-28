@@ -20,6 +20,9 @@ class RoomSongLocalDataSource(
     override fun getRecentlyPlayed(): Flow<List<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity>> =
         songDao.getRecentlyPlayed()
 
+    override fun getSongByTrackId(trackId: Long): Flow<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity?> =
+        songDao.getSongByTrackId(trackId)
+
     override suspend fun saveSongs(
         query: String?,
         songs: List<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity>,

@@ -35,6 +35,8 @@ class FakeSongLocalDataSource : SongLocalDataSource {
                 .take(RECENTLY_PLAYED_LIMIT),
         )
 
+    override fun getSongByTrackId(trackId: Long): Flow<SongEntity?> = songs.map { list -> list.find { it.trackId == trackId } }
+
     override suspend fun saveSongs(
         query: String?,
         songs: List<SongEntity>,

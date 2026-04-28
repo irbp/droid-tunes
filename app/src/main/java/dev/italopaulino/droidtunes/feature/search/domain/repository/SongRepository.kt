@@ -15,5 +15,7 @@ interface SongRepository {
 
     fun getRecentlyPlayed(): Flow<List<Song>>
 
+    fun getSongByTrackId(trackId: Long): Flow<Song?>
+
     suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError>
 }

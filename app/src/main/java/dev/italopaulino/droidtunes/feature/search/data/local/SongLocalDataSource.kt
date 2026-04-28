@@ -10,6 +10,8 @@ interface SongLocalDataSource {
 
     fun getRecentlyPlayed(): Flow<List<SongEntity>>
 
+    fun getSongByTrackId(trackId: Long): Flow<SongEntity?>
+
     suspend fun saveSongs(
         query: String?,
         songs: List<SongEntity>,

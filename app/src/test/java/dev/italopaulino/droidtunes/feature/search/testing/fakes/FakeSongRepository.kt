@@ -7,6 +7,7 @@ import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.feature.search.domain.repository.SongRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class FakeSongRepository : SongRepository {
@@ -37,6 +38,14 @@ class FakeSongRepository : SongRepository {
     }
 
     override fun getRecentlyPlayed(): Flow<List<Song>> = recentlyPlayedFlow
+
+    private val songByTrackIdFlow = MutableSharedFlow<Song?>(replay = 0, extraBufferCapacity = 1)
+
+    fun emitSongByTrackId(song: Song?) {
+        songByTrackIdFlow.tryEmit(song)
+    }
+
+    override fun getSongByTrackId(trackId: Long): Flow<Song?> = songByTrackIdFlow
 
     override suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError> {
         markedTrackIds.add(trackId)
