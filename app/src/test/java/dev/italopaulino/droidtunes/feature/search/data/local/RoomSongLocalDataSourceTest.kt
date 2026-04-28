@@ -6,15 +6,20 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.feature.search.data.entity.SongQueryEntity
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongQueryDao
 import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class RoomSongLocalDataSourceTest {
-    private val dao = FakeSongDao()
-    private val dataSource = RoomSongLocalDataSource(dao)
+    private val sharedQueries = MutableStateFlow<List<SongQueryEntity>>(emptyList())
+    private val dao = FakeSongDao(sharedQueries)
+    private val queryDao = FakeSongQueryDao(sharedQueries)
+    private val dataSource = RoomSongLocalDataSource(dao, queryDao)
 
     @Test
     fun `save songs inserts and retrieves by query`() =
@@ -30,14 +35,15 @@ class RoomSongLocalDataSourceTest {
         }
 
     @Test
-    fun `clear query removes songs`() =
+    fun `clear query removes songs from that query only`() =
         runTest {
-            dataSource.saveSongs("query", listOf(aSongEntity()))
+            dataSource.saveSongs("query1", listOf(aSongEntity(trackId = 1)))
+            dataSource.saveSongs("query2", listOf(aSongEntity(trackId = 1)))
 
-            dataSource.clearQuery("query")
+            dataSource.clearQuery("query1")
 
-            val retrieved = dataSource.getSongs("query").first()
-            assertThat(retrieved).isEmpty()
+            assertThat(dataSource.getSongs("query1").first()).isEmpty()
+            assertThat(dataSource.getSongs("query2").first()).hasSize(1)
         }
 
     @Test
@@ -101,7 +107,7 @@ class RoomSongLocalDataSourceTest {
         }
 
     @Test
-    fun `save songs replaces previous songs for same query`() =
+    fun `save songs replaces previous results for same query`() =
         runTest {
             val oldEntity = aSongEntity(trackId = 1, trackName = "Old")
             val newEntity = aSongEntity(trackId = 2, trackName = "New")

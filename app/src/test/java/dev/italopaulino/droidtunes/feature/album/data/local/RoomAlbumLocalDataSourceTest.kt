@@ -29,14 +29,12 @@ class RoomAlbumLocalDataSourceTest {
                     trackName = "Song 1",
                     collectionId = 1L,
                     trackNumber = 1,
-                    searchQuery = null,
                 ),
                 aSongEntity(
                     trackId = 11L,
                     trackName = "Song 2",
                     collectionId = 1L,
                     trackNumber = 2,
-                    searchQuery = null,
                 ),
             )
 

@@ -46,7 +46,8 @@ class OfflineFirstSongRepositoryTest {
     fun `remote error falls back to local cache`() =
         runTest {
             remote.result = Result.Error(DataError.Network.SERVER_ERROR)
-            local.setSongs(
+            local.saveSongs(
+                "query",
                 listOf(
                     aSongEntity(trackId = 2, trackName = "Cached Song"),
                 ),
@@ -75,7 +76,7 @@ class OfflineFirstSongRepositoryTest {
         runTest {
             local.setSongs(
                 listOf(
-                    aSongEntity(trackId = 3, trackName = "Recent"),
+                    aSongEntity(trackId = 3, trackName = "Recent", lastPlayedAt = 1000L),
                 ),
             )
 
@@ -88,7 +89,8 @@ class OfflineFirstSongRepositoryTest {
     @Test
     fun `remote success with empty list clears previous cache`() =
         runTest {
-            local.setSongs(
+            local.saveSongs(
+                "query",
                 listOf(
                     aSongEntity(trackId = 1, trackName = "Old"),
                 ),
@@ -100,16 +102,17 @@ class OfflineFirstSongRepositoryTest {
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).isEmpty()
-            assertThat(local.saveCallCount).isEqualTo(1)
+            assertThat(local.saveCallCount).isEqualTo(2)
         }
 
     @Test
     fun `fallback uses case insensitive query matching`() =
         runTest {
             remote.result = Result.Error(DataError.Network.NO_INTERNET)
-            local.setSongs(
+            local.saveSongs(
+                "adele",
                 listOf(
-                    aSongEntity(trackId = 2, trackName = "Cached", searchQuery = "adele"),
+                    aSongEntity(trackId = 2, trackName = "Cached"),
                 ),
             )
 

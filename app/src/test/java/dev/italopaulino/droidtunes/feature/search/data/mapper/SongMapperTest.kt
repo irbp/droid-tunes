@@ -62,7 +62,7 @@ class SongMapperTest {
     }
 
     @Test
-    fun `domain to entity maps all fields and includes search query`() {
+    fun `domain to entity maps all fields`() {
         val song = aSong(
             trackId = 789L,
             trackName = "My Song",
@@ -76,7 +76,7 @@ class SongMapperTest {
             trackNumber = 1,
         )
 
-        val entity = song.toEntity("my search")
+        val entity = song.toEntity()
 
         assertThat(entity.trackId).isEqualTo(789)
         assertThat(entity.trackName).isEqualTo("My Song")
@@ -88,7 +88,6 @@ class SongMapperTest {
         assertThat(entity.previewUrl).isEqualTo("https://preview.com/my.mp3")
         assertThat(entity.trackTimeMillis).isEqualTo(400_000)
         assertThat(entity.trackNumber).isEqualTo(1)
-        assertThat(entity.searchQuery).isEqualTo("my search")
         assertThat(entity.lastPlayedAt).isNull()
     }
 
@@ -103,7 +102,7 @@ class SongMapperTest {
             trackNumber = 4,
         )
 
-        val entity = dto.toSong().toEntity("query")
+        val entity = dto.toSong().toEntity()
 
         assertThat(entity.trackId).isEqualTo(999)
         assertThat(entity.trackName).isEqualTo("Roundtrip")
@@ -115,6 +114,5 @@ class SongMapperTest {
         assertThat(entity.previewUrl).isEqualTo("https://preview.com/999.mp3")
         assertThat(entity.trackTimeMillis).isEqualTo(500_000)
         assertThat(entity.trackNumber).isEqualTo(4)
-        assertThat(entity.searchQuery).isEqualTo("query")
     }
 }

@@ -80,7 +80,6 @@ class FakeAlbumLocalDataSource : AlbumLocalDataSource {
                 previewUrl = it.previewUrl,
                 trackTimeMillis = it.trackTimeMillis,
                 trackNumber = it.trackNumber,
-                searchQuery = null,
             )
         }
         albums.value = listOf(album)

@@ -39,7 +39,7 @@ class OfflineFirstAlbumRepository(
             .onSuccess { (albumDto, songDtos) ->
                 val album = albumDto.toAlbum()
                 val songs = songDtos.map {
-                    it.toSong().toEntity(searchQuery = null)
+                    it.toSong().toEntity()
                 }
                 localDataSource.saveAlbumWithSongs(album.toEntity(), songs)
             }.asEmptyResult()

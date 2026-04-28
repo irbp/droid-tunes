@@ -30,7 +30,7 @@ class OfflineFirstSongRepository(
             .onSuccess { data ->
                 localDataSource.saveSongs(
                     query = query,
-                    songs = data.items.map { it.toSong().toEntity(searchQuery = query) },
+                    songs = data.items.map { it.toSong().toEntity() },
                 )
             }
 

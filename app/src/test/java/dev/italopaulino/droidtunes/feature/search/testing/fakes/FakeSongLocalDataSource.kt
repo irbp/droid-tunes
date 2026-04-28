@@ -4,6 +4,7 @@ import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.search.data.entity.SongQueryEntity
 import dev.italopaulino.droidtunes.feature.search.data.local.SongLocalDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,14 +14,26 @@ private const val RECENTLY_PLAYED_LIMIT = 20
 
 class FakeSongLocalDataSource : SongLocalDataSource {
     private val songs = MutableStateFlow<List<SongEntity>>(emptyList())
+    private val queries = MutableStateFlow<List<SongQueryEntity>>(emptyList())
     var saveCallCount = 0
 
     override fun getSongs(query: String): Flow<List<SongEntity>> =
-        songs.map {
-            it.filter { song -> song.searchQuery.equals(query, ignoreCase = true) }
+        queries.map { queryList ->
+            val matchingTrackIds = queryList
+                .filter { it.query.equals(query, ignoreCase = true) }
+                .sortedByDescending { it.timestamp }
+                .map { it.trackId }
+            val songMap = songs.value.associateBy { it.trackId }
+            matchingTrackIds.mapNotNull { songMap[it] }
         }
 
-    override fun getRecentlyPlayed(): Flow<List<SongEntity>> = MutableStateFlow(songs.value.take(RECENTLY_PLAYED_LIMIT))
+    override fun getRecentlyPlayed(): Flow<List<SongEntity>> =
+        MutableStateFlow(
+            songs.value
+                .filter { it.lastPlayedAt != null }
+                .sortedByDescending { it.lastPlayedAt }
+                .take(RECENTLY_PLAYED_LIMIT),
+        )
 
     override suspend fun saveSongs(
         query: String?,
@@ -31,8 +44,16 @@ class FakeSongLocalDataSource : SongLocalDataSource {
         val merged = songs.map { song ->
             song.copy(lastPlayedAt = existingLastPlayed[song.trackId] ?: song.lastPlayedAt)
         }
-        val updated = this.songs.value.filter { query == null || it.searchQuery != query } + merged
-        this.songs.value = updated
+        val updatedSongs = this.songs.value.filter { song ->
+            merged.none { it.trackId == song.trackId }
+        } + merged
+        this.songs.value = updatedSongs
+
+        query?.let {
+            this.queries.value = this.queries.value.filter { q -> q.query != it } +
+                songs.map { song -> SongQueryEntity(trackId = song.trackId, query = it) }
+        }
+
         return Result.Success(Unit)
     }
 
@@ -45,7 +66,7 @@ class FakeSongLocalDataSource : SongLocalDataSource {
     }
 
     override suspend fun clearQuery(query: String): Result<Unit, DataError.Local> {
-        songs.value = songs.value.filter { it.searchQuery != query }
+        queries.value = queries.value.filter { it.query != query }
         return Result.Success(Unit)
     }
 

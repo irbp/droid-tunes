@@ -9,7 +9,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SongDao {
-    @Query("SELECT * FROM songs WHERE search_query = :query COLLATE NOCASE ORDER BY timestamp DESC")
+    @Query(
+        """
+        SELECT s.* FROM songs s
+        INNER JOIN song_queries sq ON s.track_id = sq.track_id
+        WHERE sq.query = :query COLLATE NOCASE
+        ORDER BY sq.timestamp DESC
+        """,
+    )
     fun getSongsByQuery(query: String): Flow<List<SongEntity>>
 
     @Query("SELECT * FROM songs WHERE collection_id = :collectionId ORDER BY track_number ASC")
@@ -29,7 +36,4 @@ interface SongDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(songs: List<SongEntity>)
-
-    @Query("DELETE FROM songs WHERE search_query = :query")
-    suspend fun deleteByQuery(query: String)
 }
