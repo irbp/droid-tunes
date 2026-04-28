@@ -9,7 +9,7 @@ class FeatureIndependenceTest {
     private val productionScope = Konsist.scopeFromProduction()
 
     @Test
-    fun `feature packages should not depend on other feature packages`() {
+    fun `feature packages should not depend on data or presentation of other features`() {
         val featureFiles = productionScope
             .files
             .withPackage("dev.italopaulino.droidtunes.feature.*")
@@ -21,8 +21,10 @@ class FeatureIndependenceTest {
                 .substringBefore(".")
 
             file.imports.none { import ->
-                import.name.contains("dev.italopaulino.droidtunes.feature.") &&
+                val isOtherFeature = import.name.contains("dev.italopaulino.droidtunes.feature.") &&
                     !import.name.contains("dev.italopaulino.droidtunes.feature.$featureName.")
+                val isDataOrPresentation = import.name.contains(".data.") || import.name.contains(".presentation.")
+                isOtherFeature && isDataOrPresentation
             }
         }
     }

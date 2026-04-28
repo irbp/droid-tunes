@@ -21,13 +21,31 @@ class FakeSongDao : SongDao {
             }
         }
 
-    override fun getRecentlyPlayed(): Flow<List<SongEntity>> = songs.map { it.take(RECENTLY_PLAYED_LIMIT) }
+    override fun getRecentlyPlayed(): Flow<List<SongEntity>> =
+        songs.map { list ->
+            list
+                .filter { it.lastPlayedAt != null }
+                .sortedByDescending { it.lastPlayedAt }
+                .take(RECENTLY_PLAYED_LIMIT)
+        }
 
-    override suspend fun insertAll(newSongs: List<SongEntity>) {
-        val updated = songs.value.toMutableList()
-        newSongs.forEach { new ->
+    override suspend fun insertAll(songs: List<SongEntity>) {
+        val updated = this@FakeSongDao.songs.value.toMutableList()
+        songs.forEach { new ->
             updated.removeAll { it.trackId == new.trackId }
             updated.add(new)
+        }
+        this@FakeSongDao.songs.value = updated
+    }
+
+    override suspend fun getSongsByTrackIds(trackIds: List<Long>): List<SongEntity> = songs.value.filter { it.trackId in trackIds }
+
+    override suspend fun updateLastPlayed(
+        trackId: Long,
+        timestamp: Long,
+    ) {
+        val updated = songs.value.map { song ->
+            if (song.trackId == trackId) song.copy(lastPlayedAt = timestamp) else song
         }
         songs.value = updated
     }

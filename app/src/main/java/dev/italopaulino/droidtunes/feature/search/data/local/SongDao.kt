@@ -15,8 +15,17 @@ interface SongDao {
     @Query("SELECT * FROM songs WHERE collection_id = :collectionId ORDER BY track_number ASC")
     fun getSongsByCollectionId(collectionId: Long): Flow<List<SongEntity>>
 
-    @Query("SELECT * FROM songs ORDER BY timestamp DESC LIMIT 20")
+    @Query("SELECT * FROM songs WHERE track_id IN (:trackIds)")
+    suspend fun getSongsByTrackIds(trackIds: List<Long>): List<SongEntity>
+
+    @Query("SELECT * FROM songs WHERE last_played_at IS NOT NULL ORDER BY last_played_at DESC LIMIT 20")
     fun getRecentlyPlayed(): Flow<List<SongEntity>>
+
+    @Query("UPDATE songs SET last_played_at = :timestamp WHERE track_id = :trackId")
+    suspend fun updateLastPlayed(
+        trackId: Long,
+        timestamp: Long,
+    )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(songs: List<SongEntity>)

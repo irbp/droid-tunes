@@ -4,10 +4,10 @@ import assertk.assertThat
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
 import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
-import dev.italopaulino.droidtunes.feature.search.testing.fixtures.songEntities
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -41,14 +41,63 @@ class RoomSongLocalDataSourceTest {
         }
 
     @Test
-    fun `get recently played returns last inserted songs`() =
+    fun `get recently played returns only played songs`() =
         runTest {
-            dataSource.saveSongs("query", listOf(aSongEntity()))
+            dataSource.saveSongs(
+                "query",
+                listOf(
+                    aSongEntity(trackId = 1, lastPlayedAt = 1000L),
+                    aSongEntity(trackId = 2, lastPlayedAt = null),
+                ),
+            )
 
             val recent = dataSource.getRecentlyPlayed().first()
 
             assertThat(recent).hasSize(1)
-            assertThat(recent.first().trackName).isEqualTo("Song")
+            assertThat(recent.first().trackId).isEqualTo(1L)
+        }
+
+    @Test
+    fun `getRecentlyPlayed respects limit of 20`() =
+        runTest {
+            val songs = (1..25).map {
+                aSongEntity(trackId = it.toLong(), lastPlayedAt = it.toLong())
+            }
+            dataSource.saveSongs("query", songs)
+
+            val recent = dataSource.getRecentlyPlayed().first()
+
+            assertThat(recent).hasSize(20)
+        }
+
+    @Test
+    fun `markAsPlayed updates lastPlayedAt`() =
+        runTest {
+            dataSource.saveSongs("query", listOf(aSongEntity(trackId = 1)))
+
+            val result = dataSource.markAsPlayed(1L)
+
+            assertThat(result is Result.Success).isEqualTo(true)
+            val recent = dataSource.getRecentlyPlayed().first()
+            assertThat(recent).hasSize(1)
+            assertThat(recent.first().lastPlayedAt).isNotNull()
+        }
+
+    @Test
+    fun `getRecentlyPlayed orders by lastPlayedAt descending`() =
+        runTest {
+            dataSource.saveSongs(
+                "query",
+                listOf(
+                    aSongEntity(trackId = 1, lastPlayedAt = 1000L),
+                    aSongEntity(trackId = 2, lastPlayedAt = 3000L),
+                    aSongEntity(trackId = 3, lastPlayedAt = 2000L),
+                ),
+            )
+
+            val recent = dataSource.getRecentlyPlayed().first()
+
+            assertThat(recent.map { it.trackId }).isEqualTo(listOf(2L, 3L, 1L))
         }
 
     @Test
@@ -81,16 +130,5 @@ class RoomSongLocalDataSourceTest {
             val second = dataSource.getSongs("query").first()
             assertThat(second).hasSize(1)
             assertThat(second.first().trackName).isEqualTo("Song2")
-        }
-
-    @Test
-    fun `getRecentlyPlayed respects limit of 20`() =
-        runTest {
-            val songs = songEntities(count = 25)
-            dataSource.saveSongs("query", songs)
-
-            val recent = dataSource.getRecentlyPlayed().first()
-
-            assertThat(recent).hasSize(20)
         }
 }

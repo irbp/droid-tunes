@@ -2,6 +2,7 @@ package dev.italopaulino.droidtunes.feature.search.data.mapper
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
 import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongDto
 import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
@@ -88,6 +89,7 @@ class SongMapperTest {
         assertThat(entity.trackTimeMillis).isEqualTo(400_000)
         assertThat(entity.trackNumber).isEqualTo(1)
         assertThat(entity.searchQuery).isEqualTo("my search")
+        assertThat(entity.lastPlayedAt).isNull()
     }
 
     @Test

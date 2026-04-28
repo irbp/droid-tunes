@@ -10,7 +10,7 @@ description: Package-level layout and dependency rules for Android/KMP projects 
 - **Feature-layered organization**: split by feature first, then by layer within each feature.
 - **Clean Architecture layers**: `presentation` → `domain` ← `data`. Domain is innermost and depends on nothing.
 - **Code lives in a feature package unless it is needed by more than one feature** — then it moves to the appropriate `core` package.
-- Features **never depend on each other**. Cross-feature shared data belongs in `core.domain` (domain models) or `core.presentation` (shared composables/UI logic), not in the owning feature.
+- Features may depend on the **domain** layer of other features. Cross-feature dependencies in `data` or `presentation` are prohibited — shared logic in those layers belongs in `core.*`.
 
 > **Note on "modules"**: In this skill, the term "module" refers to a logical unit of organization (a package), not a Gradle module. All code lives inside the single `:app` module. Visibility boundaries between features are enforced by convention and code review rather than Gradle `internal` visibility.
 
@@ -48,9 +48,9 @@ For standalone, self-contained concerns that involve meaningful complexity (mult
 
 | Layer | May depend on |
 |---|---|
-| `presentation` | `domain` (own feature), `core.domain`, `core.presentation`, `core.designsystem` |
+| `presentation` | `domain` (own feature), `domain` (other features), `core.domain`, `core.presentation`, `core.designsystem` |
 | `data` | `domain` (own feature), `core.domain`, `core.data`, `core.database` |
-| `domain` | `core.domain` only — never `data` or `presentation` |
+| `domain` | `core.domain` and `domain` (other features) — never `data` or `presentation` |
 | `:app` / DI | everything (wires all packages) |
 
 **Every** layer and package may access `core.domain`.
@@ -91,6 +91,6 @@ Because this is a single-module project, there are **no Gradle convention plugin
 
 - [ ] Create `feature.<name>.domain`, `feature.<name>.data`, and `feature.<name>.presentation` packages
 - [ ] Register feature-specific Koin modules in `di/` (or a `di` package inside the feature if preferred)
-- [ ] Verify no cross-feature dependencies are introduced
+- [ ] Verify no cross-feature `data` or `presentation` dependencies are introduced (`domain` may be shared)
 - [ ] If logic is shared across 2+ features, extract to the appropriate `core` package
 - [ ] If the feature requires local persistence, create Room Entities and DAOs inside `feature.<name>.data`

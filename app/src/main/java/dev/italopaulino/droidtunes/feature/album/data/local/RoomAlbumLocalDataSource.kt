@@ -37,9 +37,15 @@ class RoomAlbumLocalDataSource(
         songs: List<SongEntity>,
     ): EmptyResult<DataError.Local> =
         try {
+            val existing = songDao
+                .getSongsByTrackIds(songs.map { it.trackId })
+                .associate { it.trackId to it.lastPlayedAt }
+            val mergedSongs = songs.map { song ->
+                song.copy(lastPlayedAt = existing[song.trackId] ?: song.lastPlayedAt)
+            }
             albumDao.deleteAlbumByCollectionId(album.collectionId)
             albumDao.insertAlbum(album)
-            songDao.insertAll(songs)
+            songDao.insertAll(mergedSongs)
             Result.Success(Unit)
         } catch (e: SQLiteException) {
             Log.e(TAG, "Failed to save album with songs", e)

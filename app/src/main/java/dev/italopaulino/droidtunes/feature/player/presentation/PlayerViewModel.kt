@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.usecase.GetAlbumWithSongsUseCase
+import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -19,6 +20,7 @@ private const val TIMER_INTERVAL_MS = 1000L
 
 class PlayerViewModel(
     private val getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase,
+    private val markSongAsPlayedUseCase: MarkSongAsPlayedUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val collectionId = checkNotNull(savedStateHandle.get<Long>("collectionId"))
@@ -34,6 +36,9 @@ class PlayerViewModel(
 
     init {
         viewModelScope.launch {
+            markSongAsPlayedUseCase(trackId)
+        }
+        viewModelScope.launch {
             getAlbumWithSongsUseCase(collectionId)
                 .collect { albumWithSongs ->
                     if (albumWithSongs == null || albumWithSongs.songs.isEmpty()) {
@@ -46,7 +51,12 @@ class PlayerViewModel(
                         }
                         stopTimer()
                     } else {
-                        val songIndex = findSongIndex(albumWithSongs.songs, trackId)
+                        val currentTrackId = if (_state.value.isLoading) {
+                            trackId
+                        } else {
+                            _state.value.currentSong?.trackId ?: trackId
+                        }
+                        val songIndex = findSongIndex(albumWithSongs.songs, currentTrackId)
                         _state.update {
                             it.copy(
                                 albumWithSongs = albumWithSongs,
@@ -70,6 +80,13 @@ class PlayerViewModel(
             PlayerAction.OnPreviousClick -> goToPrevious()
             is PlayerAction.OnSeek -> seekTo(action.positionMs)
             PlayerAction.OnRepeatToggle -> toggleRepeat()
+        }
+    }
+
+    private fun markCurrentSongAsPlayed() {
+        val currentSong = _state.value.currentSong ?: return
+        viewModelScope.launch {
+            markSongAsPlayedUseCase(currentSong.trackId)
         }
     }
 
@@ -99,6 +116,7 @@ class PlayerViewModel(
                 currentPositionMs = 0L,
             )
         }
+        markCurrentSongAsPlayed()
         if (!currentState.isPlaying) {
             stopTimer()
         } else {
@@ -115,6 +133,7 @@ class PlayerViewModel(
                 currentPositionMs = 0L,
             )
         }
+        markCurrentSongAsPlayed()
         if (!currentState.isPlaying) {
             stopTimer()
         } else {
@@ -168,6 +187,7 @@ class PlayerViewModel(
                         currentPositionMs = 0L,
                     )
                 }
+                markCurrentSongAsPlayed()
             }
             else -> {
                 _state.update {

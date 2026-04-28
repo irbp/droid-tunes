@@ -34,7 +34,10 @@ fun SongEntity.toSong(): Song =
         trackNumber = trackNumber,
     )
 
-fun Song.toEntity(searchQuery: String?): SongEntity =
+fun Song.toEntity(
+    searchQuery: String?,
+    lastPlayedAt: Long? = null,
+): SongEntity =
     SongEntity(
         trackId = trackId,
         trackName = trackName,
@@ -47,4 +50,5 @@ fun Song.toEntity(searchQuery: String?): SongEntity =
         trackTimeMillis = trackTimeMillis,
         trackNumber = trackNumber,
         searchQuery = searchQuery,
+        lastPlayedAt = lastPlayedAt,
     )

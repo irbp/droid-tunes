@@ -31,4 +31,6 @@ data class SongEntity(
     val searchQuery: String? = null,
     @ColumnInfo(name = "timestamp")
     val timestamp: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "last_played_at")
+    val lastPlayedAt: Long? = null,
 )

@@ -15,5 +15,7 @@ interface SongLocalDataSource {
         songs: List<SongEntity>,
     ): EmptyResult<DataError.Local>
 
+    suspend fun markAsPlayed(trackId: Long): EmptyResult<DataError.Local>
+
     suspend fun clearQuery(query: String): EmptyResult<DataError.Local>
 }

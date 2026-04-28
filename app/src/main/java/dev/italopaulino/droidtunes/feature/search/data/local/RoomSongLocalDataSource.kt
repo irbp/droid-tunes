@@ -23,10 +23,25 @@ class RoomSongLocalDataSource(
     ): EmptyResult<DataError.Local> =
         try {
             query?.let { songDao.deleteByQuery(it) }
-            songDao.insertAll(songs)
+            val existing = songDao
+                .getSongsByTrackIds(songs.map { it.trackId })
+                .associate { it.trackId to it.lastPlayedAt }
+            val mergedSongs = songs.map { song ->
+                song.copy(lastPlayedAt = existing[song.trackId] ?: song.lastPlayedAt)
+            }
+            songDao.insertAll(mergedSongs)
             Result.Success(Unit)
         } catch (e: SQLiteException) {
             Log.e(TAG, "Failed to save songs", e)
+            Result.Error(DataError.Local.UNKNOWN)
+        }
+
+    override suspend fun markAsPlayed(trackId: Long): EmptyResult<DataError.Local> =
+        try {
+            songDao.updateLastPlayed(trackId, System.currentTimeMillis())
+            Result.Success(Unit)
+        } catch (e: SQLiteException) {
+            Log.e(TAG, "Failed to mark song as played", e)
             Result.Error(DataError.Local.UNKNOWN)
         }
 

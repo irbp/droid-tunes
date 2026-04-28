@@ -1,6 +1,7 @@
 package dev.italopaulino.droidtunes.feature.search.testing.fakes
 
 import dev.italopaulino.droidtunes.core.domain.DataError
+import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
 import dev.italopaulino.droidtunes.feature.search.data.local.SongLocalDataSource
@@ -26,8 +27,20 @@ class FakeSongLocalDataSource : SongLocalDataSource {
         songs: List<SongEntity>,
     ): Result<Unit, DataError.Local> {
         saveCallCount++
-        val updated = this.songs.value.filter { query == null || it.searchQuery != query } + songs
+        val existingLastPlayed = this.songs.value.associate { it.trackId to it.lastPlayedAt }
+        val merged = songs.map { song ->
+            song.copy(lastPlayedAt = existingLastPlayed[song.trackId] ?: song.lastPlayedAt)
+        }
+        val updated = this.songs.value.filter { query == null || it.searchQuery != query } + merged
         this.songs.value = updated
+        return Result.Success(Unit)
+    }
+
+    override suspend fun markAsPlayed(trackId: Long): EmptyResult<DataError.Local> {
+        val updated = songs.value.map { song ->
+            if (song.trackId == trackId) song.copy(lastPlayedAt = System.currentTimeMillis()) else song
+        }
+        songs.value = updated
         return Result.Success(Unit)
     }
 

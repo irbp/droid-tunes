@@ -1,6 +1,7 @@
 package dev.italopaulino.droidtunes.feature.search.data.repository
 
 import dev.italopaulino.droidtunes.core.domain.DataError
+import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.map
 import dev.italopaulino.droidtunes.core.domain.model.Song
@@ -46,6 +47,8 @@ class OfflineFirstSongRepository(
         localDataSource.getRecentlyPlayed().map { entities ->
             entities.map { it.toSong() }
         }
+
+    override suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError> = localDataSource.markAsPlayed(trackId)
 
     private suspend fun fallbackToLocal(
         result: Result<PaginatedData<Song>, DataError>,

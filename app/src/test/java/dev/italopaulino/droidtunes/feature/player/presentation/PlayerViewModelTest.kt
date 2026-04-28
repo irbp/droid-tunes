@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import assertk.assertThat
+import assertk.assertions.contains
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
@@ -13,6 +15,8 @@ import dev.italopaulino.droidtunes.core.domain.usecase.GetAlbumWithSongsUseCase
 import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
+import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
+import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -32,6 +36,8 @@ import org.junit.Test
 class PlayerViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
     private lateinit var fakeRepository: FakeAlbumRepository
+    private lateinit var fakeSongRepository: FakeSongRepository
+    private lateinit var markSongAsPlayedUseCase: MarkSongAsPlayedUseCase
     private lateinit var getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase
 
     @Before
@@ -39,6 +45,8 @@ class PlayerViewModelTest {
         testDispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(testDispatcher)
         fakeRepository = FakeAlbumRepository()
+        fakeSongRepository = FakeSongRepository()
+        markSongAsPlayedUseCase = MarkSongAsPlayedUseCase(fakeSongRepository)
         getAlbumWithSongsUseCase = GetAlbumWithSongsUseCase(fakeRepository)
     }
 
@@ -80,6 +88,7 @@ class PlayerViewModelTest {
     ) = runTest(testDispatcher) {
         val viewModel = PlayerViewModel(
             getAlbumWithSongsUseCase = getAlbumWithSongsUseCase,
+            markSongAsPlayedUseCase = markSongAsPlayedUseCase,
             savedStateHandle = createSavedStateHandle(trackId = trackId),
         )
         try {
@@ -653,6 +662,125 @@ class PlayerViewModelTest {
                 fakeRepository.emitAlbum(updatedAlbum)
                 val updatedState = awaitItem()
                 assertThat(updatedState.currentSongIndex).isEqualTo(0)
+            }
+        }
+
+    // endregion
+
+    // region Mark as Played
+
+    @Test
+    fun `init marks initial track as played`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(1),
+            )
+
+            viewModel.state.test {
+                awaitItem() // loading
+                fakeRepository.emitAlbum(album)
+                runCurrent()
+                awaitItem() // content
+
+                assertThat(fakeSongRepository.markedTrackIds).contains(1L)
+            }
+        }
+
+    @Test
+    fun `next click marks new track as played`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(2),
+            )
+
+            viewModel.state.test {
+                awaitItem() // loading
+                fakeRepository.emitAlbum(album)
+                runCurrent()
+                awaitItem() // content
+
+                fakeSongRepository.markedTrackIds.clear()
+                viewModel.onAction(PlayerAction.OnNextClick)
+                awaitItem() // next
+
+                assertThat(fakeSongRepository.markedTrackIds).contains(2L)
+            }
+        }
+
+    @Test
+    fun `previous click marks new track as played`() =
+        testWithViewModel(trackId = 2L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(2),
+            )
+
+            viewModel.state.test {
+                awaitItem() // loading
+                fakeRepository.emitAlbum(album)
+                runCurrent()
+                awaitItem() // content
+
+                fakeSongRepository.markedTrackIds.clear()
+                viewModel.onAction(PlayerAction.OnPreviousClick)
+                awaitItem() // previous
+
+                assertThat(fakeSongRepository.markedTrackIds).contains(1L)
+            }
+        }
+
+    @Test
+    fun `track end advances and marks new track as played`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(2),
+            )
+
+            viewModel.state.test {
+                awaitItem() // loading
+                fakeRepository.emitAlbum(album)
+                runCurrent()
+                awaitItem() // content
+
+                fakeSongRepository.markedTrackIds.clear()
+                viewModel.onAction(PlayerAction.OnSeek(5000L))
+                awaitItem() // seeked to end
+
+                advanceTimeBy(1000)
+                val nextSongState = awaitItem()
+                assertThat(nextSongState.currentSongIndex).isEqualTo(1)
+                assertThat(fakeSongRepository.markedTrackIds).contains(2L)
+            }
+        }
+
+    @Test
+    fun `track end with repeat one does not mark same track again`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(1),
+            )
+
+            viewModel.state.test {
+                awaitItem() // loading
+                fakeRepository.emitAlbum(album)
+                runCurrent()
+                awaitItem() // content
+
+                fakeSongRepository.markedTrackIds.clear()
+                viewModel.onAction(PlayerAction.OnRepeatToggle)
+                awaitItem() // repeat enabled
+
+                viewModel.onAction(PlayerAction.OnSeek(5000L))
+                awaitItem() // seeked to end
+
+                advanceTimeBy(1000)
+                awaitItem() // restarted
+
+                assertThat(fakeSongRepository.markedTrackIds).isEmpty()
             }
         }
 

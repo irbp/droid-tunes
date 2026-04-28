@@ -127,4 +127,12 @@ class OfflineFirstSongRepositoryTest {
 
             assertThat(recent).isEmpty()
         }
+
+    @Test
+    fun `markSongAsPlayed delegates to local data source`() =
+        runTest {
+            val result = repository.markSongAsPlayed(1L)
+
+            assertThat(result is Result.Success).isTrue()
+        }
 }

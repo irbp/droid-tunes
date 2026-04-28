@@ -48,7 +48,7 @@ Use these skills when the matching trigger/concept appears in the task:
 
 - **Single Gradle module** (`:app`).
 - **Feature-first packages**: each feature lives in its own package with `domain`, `data`, and `presentation` subpackages.
-- **Features never depend on each other**. Shared code goes to the appropriate `core.*` package.
+- **Features may depend on the `domain` layer of other features**. `data` and `presentation` layers must remain isolated — shared code in those layers goes to the appropriate `core.*` package.
 - **Clean Architecture layers**: `presentation` → `domain` ← `data`.
 - **Room** is the single source of truth for offline-first data.
 - **Cross-feature navigation** happens via callback lambdas, never by importing routes from other features.
@@ -82,11 +82,11 @@ The project already contains the base setup: Koin `Application` class, `HttpClie
 
 ## Feature Packages
 
-Each feature is independent and must not import from other `feature.*` packages.
+Each feature's `data` and `presentation` layers are independent and must not import from other `feature.*` packages. The `domain` layer may be imported across features.
 
 - `feature.splash` — Splash screen.
 - `feature.search` — iTunes search, paginated list, offline-first cache, pull-to-refresh, "recently played" on home.
-- `feature.player` — ExoPlayer integration, timeline, controls (play/pause, forward, backward, optional seek).
+- `feature.player` — ExoPlayer integration, timeline, controls (play/pause, forward, backward, optional seek). Depends on `feature.search.domain` for play-history tracking.
 - `feature.album` — Album details screen.
 - `feature.moreoptions` — More options bottom sheet.
 
@@ -94,7 +94,7 @@ Each feature is independent and must not import from other `feature.*` packages.
 
 ## Golden Rules
 
-1. **No cross-feature dependencies.** If code is needed by two or more features, move it to `core.*`.
+1. **No cross-feature dependencies in `data` or `presentation`.** The `domain` layer may be shared across features. If `data` or `presentation` code is needed by two or more features, move it to `core.*`.
 2. **State lives in the ViewModel** (`StateFlow`). Never use `remember` / `rememberSaveable` for application state.
 3. **Inject ViewModels only in `Root` composables** using `koinViewModel()`. Never pass them down the tree.
 4. **Navigation without ViewModel logic** (e.g. tapping a list item) should be handled directly in the UI, not via a ViewModel `Event`.

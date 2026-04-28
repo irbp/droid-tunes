@@ -14,6 +14,7 @@ fun aSongEntity(
     trackTimeMillis: Long = 100L,
     trackNumber: Int = 0,
     searchQuery: String? = "query",
+    lastPlayedAt: Long? = null,
 ): SongEntity =
     SongEntity(
         trackId = trackId,
@@ -27,16 +28,19 @@ fun aSongEntity(
         trackTimeMillis = trackTimeMillis,
         trackNumber = trackNumber,
         searchQuery = searchQuery,
+        lastPlayedAt = lastPlayedAt,
     )
 
 fun songEntities(
     count: Int,
     searchQuery: String? = "query",
+    lastPlayedAt: Long? = null,
 ): List<SongEntity> =
     (1..count).map { i ->
         aSongEntity(
             trackId = i.toLong(),
             trackName = "Song $i",
             searchQuery = searchQuery,
+            lastPlayedAt = lastPlayedAt,
         )
     }

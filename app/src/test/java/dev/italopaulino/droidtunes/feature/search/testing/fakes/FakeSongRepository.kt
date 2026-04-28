@@ -1,6 +1,7 @@
 package dev.italopaulino.droidtunes.feature.search.testing.fakes
 
 import dev.italopaulino.droidtunes.core.domain.DataError
+import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
@@ -15,6 +16,7 @@ class FakeSongRepository : SongRepository {
     var searchCallCount = 0
     var lastQuery: String? = null
     var lastLimit: Int? = null
+    var markedTrackIds = mutableListOf<Long>()
 
     override suspend fun searchSongs(
         query: String,
@@ -35,4 +37,9 @@ class FakeSongRepository : SongRepository {
     }
 
     override fun getRecentlyPlayed(): Flow<List<Song>> = recentlyPlayedFlow
+
+    override suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError> {
+        markedTrackIds.add(trackId)
+        return Result.Success(Unit)
+    }
 }

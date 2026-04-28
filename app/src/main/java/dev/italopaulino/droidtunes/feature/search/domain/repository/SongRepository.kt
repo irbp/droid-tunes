@@ -1,6 +1,7 @@
 package dev.italopaulino.droidtunes.feature.search.domain.repository
 
 import dev.italopaulino.droidtunes.core.domain.DataError
+import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
@@ -13,4 +14,6 @@ interface SongRepository {
     ): Result<PaginatedData<Song>, DataError>
 
     fun getRecentlyPlayed(): Flow<List<Song>>
+
+    suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError>
 }
