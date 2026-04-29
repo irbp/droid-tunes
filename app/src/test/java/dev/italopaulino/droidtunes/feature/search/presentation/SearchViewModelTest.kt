@@ -272,12 +272,35 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `clear query resets state`() =
+    fun `clear query with text keeps search active and resets state`() =
         runTest {
             // Given
             givenSearchReturns(count = 20, total = 20)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
+
+            // When
+            viewModel.onAction(SearchAction.OnClearQueryClick)
+
+            // Then
+            viewModel.state.test {
+                val state = awaitItem()
+                assertThat(state.query).isEmpty()
+                assertThat(state.isSearchActive).isTrue()
+                assertThat(state.songs).isEmpty()
+                assertThat(state.hasMorePages).isFalse()
+                assertThat(state.isLoading).isFalse()
+                assertThat(state.isLoadingMore).isFalse()
+                assertThat(state.isEmptyState).isFalse()
+                assertThat(state.error).isEqualTo(null)
+            }
+        }
+
+    @Test
+    fun `clear query when empty closes search and resets state`() =
+        runTest {
+            // Given
+            viewModel.onAction(SearchAction.OnSearchIconClick)
 
             // When
             viewModel.onAction(SearchAction.OnClearQueryClick)

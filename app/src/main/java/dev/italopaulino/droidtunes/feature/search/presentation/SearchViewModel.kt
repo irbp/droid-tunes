@@ -108,10 +108,11 @@ class SearchViewModel(
 
     private fun clearSearch() {
         searchJob?.cancel()
+        val shouldClose = state.value.query.isEmpty()
         _state.update {
             it.copy(
                 query = "",
-                isSearchActive = false,
+                isSearchActive = !shouldClose,
                 songs = emptyList(),
                 hasMorePages = false,
                 isLoading = false,

@@ -173,7 +173,9 @@ fun SearchScreen(
                         onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
                         onClearClick = {
                             onAction(SearchAction.OnClearQueryClick)
-                            keyboardController?.hide()
+                            if (state.query.isEmpty()) {
+                                keyboardController?.hide()
+                            }
                         },
                         focusRequester = focusRequester,
                         keyboardController = keyboardController,
