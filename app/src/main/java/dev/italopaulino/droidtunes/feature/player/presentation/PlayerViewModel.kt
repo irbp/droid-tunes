@@ -118,9 +118,4 @@ class PlayerViewModel(
         val index = songs.indexOfFirst { it.trackId == targetTrackId }
         return if (index >= 0) index else 0
     }
-
-    override fun onCleared() {
-        super.onCleared()
-        audioPlayer.release()
-    }
 }

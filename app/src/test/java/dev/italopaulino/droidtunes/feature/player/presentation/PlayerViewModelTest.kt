@@ -474,27 +474,6 @@ class PlayerViewModelTest {
 
     // endregion
 
-    // region Lifecycle
-
-    @Test
-    fun `onCleared releases audio player`() =
-        runTest(testDispatcher) {
-            val viewModel = PlayerViewModel(
-                audioPlayer = fakeAudioPlayer,
-                getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
-                markSongAsPlayedUseCase = markSongAsPlayedUseCase,
-                savedStateHandle = createSavedStateHandle(),
-            )
-            val store = androidx.lifecycle.ViewModelStore()
-            store.put("vm", viewModel)
-
-            assertThat(fakeAudioPlayer.wasReleased).isFalse()
-            store.clear()
-            assertThat(fakeAudioPlayer.wasReleased).isTrue()
-        }
-
-    // endregion
-
     // region Flow Update
 
     @Test
