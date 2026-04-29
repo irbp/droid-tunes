@@ -11,6 +11,7 @@ import org.junit.Test
 class SongMapperTest {
     @Test
     fun `dto to domain maps all fields`() {
+        // Given
         val dto = aSongDto(
             trackId = 123L,
             trackName = "Song Name",
@@ -18,8 +19,10 @@ class SongMapperTest {
             trackNumber = 3,
         )
 
+        // When
         val domain = dto.toSong()
 
+        // Then
         assertThat(domain.trackId).isEqualTo(123)
         assertThat(domain.trackName).isEqualTo("Song Name")
         assertThat(domain.artistName).isEqualTo("Artist")
@@ -34,6 +37,7 @@ class SongMapperTest {
 
     @Test
     fun `entity to domain maps all fields`() {
+        // Given
         val entity = aSongEntity(
             trackId = 456L,
             trackName = "Track",
@@ -47,8 +51,10 @@ class SongMapperTest {
             trackNumber = 2,
         )
 
+        // When
         val domain = entity.toSong()
 
+        // Then
         assertThat(domain.trackId).isEqualTo(456)
         assertThat(domain.trackName).isEqualTo("Track")
         assertThat(domain.artistName).isEqualTo("Singer")
@@ -63,6 +69,7 @@ class SongMapperTest {
 
     @Test
     fun `domain to entity maps all fields`() {
+        // Given
         val song = aSong(
             trackId = 789L,
             trackName = "My Song",
@@ -76,8 +83,10 @@ class SongMapperTest {
             trackNumber = 1,
         )
 
+        // When
         val entity = song.toEntity()
 
+        // Then
         assertThat(entity.trackId).isEqualTo(789)
         assertThat(entity.trackName).isEqualTo("My Song")
         assertThat(entity.artistName).isEqualTo("My Artist")
@@ -93,6 +102,7 @@ class SongMapperTest {
 
     @Test
     fun `dto to entity roundtrip preserves all fields`() {
+        // Given
         val dto = aSongDto(
             trackId = 999L,
             trackName = "Roundtrip",
@@ -102,8 +112,10 @@ class SongMapperTest {
             trackNumber = 4,
         )
 
+        // When
         val entity = dto.toSong().toEntity()
 
+        // Then
         assertThat(entity.trackId).isEqualTo(999)
         assertThat(entity.trackName).isEqualTo("Roundtrip")
         assertThat(entity.artistName).isEqualTo("Artist")

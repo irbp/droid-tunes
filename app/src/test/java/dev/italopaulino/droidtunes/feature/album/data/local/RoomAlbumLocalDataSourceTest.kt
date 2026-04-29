@@ -12,16 +12,25 @@ import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
 import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.Before
 import org.junit.Test
 
 class RoomAlbumLocalDataSourceTest {
-    private val albumDao = FakeAlbumDao()
-    private val songDao = FakeSongDao()
-    private val dataSource = RoomAlbumLocalDataSource(albumDao, songDao)
+    private lateinit var albumDao: FakeAlbumDao
+    private lateinit var songDao: FakeSongDao
+    private lateinit var dataSource: RoomAlbumLocalDataSource
+
+    @Before
+    fun setUp() {
+        albumDao = FakeAlbumDao()
+        songDao = FakeSongDao()
+        dataSource = RoomAlbumLocalDataSource(albumDao, songDao)
+    }
 
     @Test
     fun `save and retrieve album with songs`() =
         runTest {
+            // Given
             val album = anAlbumEntity(trackCount = 2)
             val songs = listOf(
                 aSongEntity(
@@ -38,8 +47,10 @@ class RoomAlbumLocalDataSourceTest {
                 ),
             )
 
+            // When
             val saveResult = dataSource.saveAlbumWithSongs(album, songs)
 
+            // Then
             assertThat(saveResult is Result.Success).isEqualTo(true)
             val retrieved = dataSource.getAlbumWithSongs(1).first()
             assertThat(retrieved).isNotNull()
@@ -51,8 +62,10 @@ class RoomAlbumLocalDataSourceTest {
     @Test
     fun `returns null when album not found`() =
         runTest {
+            // When
             val result = dataSource.getAlbumWithSongs(999).first()
 
+            // Then
             assertThat(result).isNull()
         }
 }

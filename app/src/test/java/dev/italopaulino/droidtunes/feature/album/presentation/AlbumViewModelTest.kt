@@ -31,11 +31,13 @@ import org.junit.Test
 class AlbumViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var fakeRepository: FakeAlbumRepository
+    private lateinit var viewModel: AlbumViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         fakeRepository = FakeAlbumRepository()
+        viewModel = createViewModel()
     }
 
     @After
@@ -43,18 +45,18 @@ class AlbumViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createSavedStateHandle(collectionId: Long = 1L): SavedStateHandle = SavedStateHandle(mapOf("collectionId" to collectionId))
+    private fun createViewModel(collectionId: Long = 1L): AlbumViewModel =
+        AlbumViewModel(
+            albumRepository = fakeRepository,
+            savedStateHandle = SavedStateHandle(mapOf("collectionId" to collectionId)),
+        )
 
     // region Initial State
 
     @Test
     fun `initial state has isLoading true and null album`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
-
+            // Given / When / Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.isLoading).isTrue()
@@ -69,21 +71,20 @@ class AlbumViewModelTest {
     @Test
     fun `album collection emits album and stops loading`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(5),
             )
 
+            // When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isLoading).isTrue()
 
                 fakeRepository.emitAlbum(album)
 
+                // Then
                 val updatedState = awaitItem()
                 assertThat(updatedState.isLoading).isFalse()
                 assertThat(updatedState.albumWithSongs).isEqualTo(album)
@@ -94,17 +95,14 @@ class AlbumViewModelTest {
     @Test
     fun `album collection emits null and shows empty state`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
-
+            // Given / When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isLoading).isTrue()
 
                 fakeRepository.emitAlbum(null)
 
+                // Then
                 val updatedState = awaitItem()
                 assertThat(updatedState.isLoading).isFalse()
                 assertThat(updatedState.albumWithSongs).isNull()
@@ -115,10 +113,7 @@ class AlbumViewModelTest {
     @Test
     fun `flow emits updated album after subsequent emission`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             val initialAlbum = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(3),
@@ -128,6 +123,7 @@ class AlbumViewModelTest {
                 songs = songs(5),
             )
 
+            // When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isLoading).isTrue()
@@ -138,6 +134,8 @@ class AlbumViewModelTest {
 
                 fakeRepository.emitAlbum(updatedAlbum)
                 val stateWithUpdate = awaitItem()
+
+                // Then
                 assertThat(stateWithUpdate.albumWithSongs?.songs?.size).isEqualTo(5)
             }
         }
@@ -149,14 +147,13 @@ class AlbumViewModelTest {
     @Test
     fun `on refresh triggers repository refresh and completes`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             fakeRepository.refreshResult = Result.Success(Unit)
 
+            // When
             viewModel.onAction(AlbumAction.OnRefresh)
 
+            // Then
             assertThat(fakeRepository.refreshCallCount).isEqualTo(1)
 
             viewModel.state.test {
@@ -168,12 +165,10 @@ class AlbumViewModelTest {
     @Test
     fun `refresh sets isRefreshing while in progress`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             fakeRepository.refreshDelayMs = 1000L
 
+            // When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isRefreshing).isFalse()
@@ -185,6 +180,7 @@ class AlbumViewModelTest {
 
                 advanceTimeBy(1000)
 
+                // Then
                 val completedState = awaitItem()
                 assertThat(completedState.isRefreshing).isFalse()
             }
@@ -193,14 +189,13 @@ class AlbumViewModelTest {
     @Test
     fun `refresh error emits ShowSnackbar and clears isRefreshing`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             fakeRepository.refreshResult = Result.Error(DataError.Network.NO_INTERNET)
 
+            // When
             viewModel.onAction(AlbumAction.OnRefresh)
 
+            // Then
             val event = viewModel.events.first()
             val snackbar = event as AlbumEvent.ShowSnackbar
             val message = snackbar.message as UiText.StringResource
@@ -215,30 +210,28 @@ class AlbumViewModelTest {
     @Test
     fun `refresh while already refreshing is ignored`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             fakeRepository.refreshDelayMs = 1000L
             fakeRepository.refreshResult = Result.Success(Unit)
 
+            // When
             viewModel.onAction(AlbumAction.OnRefresh)
             viewModel.onAction(AlbumAction.OnRefresh)
 
+            // Then
             assertThat(fakeRepository.refreshCallCount).isEqualTo(1)
         }
 
     @Test
     fun `refresh server error emits correct snackbar message`() =
         runTest {
-            val viewModel = AlbumViewModel(
-                albumRepository = fakeRepository,
-                savedStateHandle = createSavedStateHandle(1L),
-            )
+            // Given
             fakeRepository.refreshResult = Result.Error(DataError.Network.SERVER_ERROR)
 
+            // When
             viewModel.onAction(AlbumAction.OnRefresh)
 
+            // Then
             val event = viewModel.events.first()
             val snackbar = event as AlbumEvent.ShowSnackbar
             val message = snackbar.message as UiText.StringResource

@@ -27,6 +27,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `get delegates to execute with GET method`() =
         runTest {
+            // Given
             var capturedMethod: HttpMethod? = null
             val engine = MockEngine { request ->
                 capturedMethod = request.method
@@ -38,8 +39,10 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             val result = client.get<TestDto>(route = "/test")
 
+            // Then
             assertThat(result).isInstanceOf(Result.Success::class)
             assertThat(capturedMethod).isEqualTo(HttpMethod.Get)
         }
@@ -47,6 +50,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `post delegates to execute with POST method`() =
         runTest {
+            // Given
             var capturedMethod: HttpMethod? = null
             val engine = MockEngine { request ->
                 capturedMethod = request.method
@@ -58,8 +62,10 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             val result = client.post<TestDto>(route = "/test", body = mapOf("key" to "value"))
 
+            // Then
             assertThat(result).isInstanceOf(Result.Success::class)
             assertThat(capturedMethod).isEqualTo(HttpMethod.Post)
         }
@@ -67,6 +73,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `put delegates to execute with PUT method`() =
         runTest {
+            // Given
             var capturedMethod: HttpMethod? = null
             val engine = MockEngine { request ->
                 capturedMethod = request.method
@@ -78,8 +85,10 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             val result = client.put<TestDto>(route = "/test", body = mapOf("key" to "value"))
 
+            // Then
             assertThat(result).isInstanceOf(Result.Success::class)
             assertThat(capturedMethod).isEqualTo(HttpMethod.Put)
         }
@@ -87,6 +96,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `delete delegates to execute with DELETE method`() =
         runTest {
+            // Given
             var capturedMethod: HttpMethod? = null
             val engine = MockEngine { request ->
                 capturedMethod = request.method
@@ -98,8 +108,10 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             val result = client.delete<TestDto>(route = "/test")
 
+            // Then
             assertThat(result).isInstanceOf(Result.Success::class)
             assertThat(capturedMethod).isEqualTo(HttpMethod.Delete)
         }
@@ -107,6 +119,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `patch delegates to execute with PATCH method`() =
         runTest {
+            // Given
             var capturedMethod: HttpMethod? = null
             val engine = MockEngine { request ->
                 capturedMethod = request.method
@@ -118,8 +131,10 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             val result = client.patch<TestDto>(route = "/test", body = mapOf("key" to "value"))
 
+            // Then
             assertThat(result).isInstanceOf(Result.Success::class)
             assertThat(capturedMethod).isEqualTo(HttpMethod.Patch)
         }
@@ -127,6 +142,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `get extension passes query params`() =
         runTest {
+            // Given
             var requestUrl: String? = null
             val engine = MockEngine { request ->
                 requestUrl = request.url.encodedQuery
@@ -138,11 +154,13 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             client.get<TestDto>(
                 route = "/test",
                 queryParameters = mapOf("page" to 2, "size" to 20),
             )
 
+            // Then
             assertThat(requestUrl).isNotNull()
             assertThat(requestUrl!!.contains("page=2")).isEqualTo(true)
             assertThat(requestUrl.contains("size=20")).isEqualTo(true)
@@ -151,6 +169,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `post extension passes body`() =
         runTest {
+            // Given
             var capturedBody: String? = null
             val engine = MockEngine { request ->
                 capturedBody = (request.body as? TextContent)?.text
@@ -162,11 +181,13 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             client.post<TestDto>(
                 route = "/test",
                 body = TestDto(42),
             )
 
+            // Then
             assertThat(capturedBody).isNotNull()
             assertThat(capturedBody!!.contains("42")).isEqualTo(true)
         }
@@ -174,6 +195,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `post extension passes query params`() =
         runTest {
+            // Given
             var requestUrl: String? = null
             val engine = MockEngine { request ->
                 requestUrl = request.url.encodedQuery
@@ -185,12 +207,14 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             client.post<TestDto>(
                 route = "/test",
                 queryParameters = mapOf("override" to true),
                 body = TestDto(42),
             )
 
+            // Then
             assertThat(requestUrl).isNotNull()
             assertThat(requestUrl!!.contains("override=true")).isEqualTo(true)
         }
@@ -198,6 +222,7 @@ class NetworkClientExtensionsTest {
     @Test
     fun `get extension passes headers`() =
         runTest {
+            // Given
             var capturedHeaders: io.ktor.http.Headers? = null
             val engine = MockEngine { request ->
                 capturedHeaders = request.headers
@@ -209,11 +234,13 @@ class NetworkClientExtensionsTest {
             }
             val client = KtorNetworkClient(HttpClientFactory.create(engine))
 
+            // When
             client.get<TestDto>(
                 route = "/test",
                 headers = mapOf("Authorization" to "Bearer token123"),
             )
 
+            // Then
             assertThat(capturedHeaders).isNotNull()
             assertThat(capturedHeaders!!["Authorization"]).isEqualTo("Bearer token123")
         }

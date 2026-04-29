@@ -23,27 +23,33 @@ class NetworkModuleTest : KoinTest {
 
     @Test
     fun `network module provides http client`() {
+        // Then
         assertThat(httpClient).isInstanceOf(HttpClient::class)
     }
 
     @Test
     fun `network module provides network client as ktor implementation`() {
+        // Then
         assertThat(networkClient).isInstanceOf(KtorNetworkClient::class)
     }
 
     @Test
     fun `network client is singleton`() {
+        // Given
         val first: NetworkClient by inject()
         val second: NetworkClient by inject()
 
+        // Then
         assertThat(first).isSameInstanceAs(second)
     }
 
     @Test
     fun `http client is singleton`() {
+        // Given
         val first: HttpClient by inject()
         val second: HttpClient by inject()
 
+        // Then
         assertThat(first).isSameInstanceAs(second)
     }
 }

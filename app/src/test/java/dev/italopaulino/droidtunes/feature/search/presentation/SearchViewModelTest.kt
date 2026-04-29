@@ -12,7 +12,10 @@ import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.core.testing.fixtures.aPaginatedSongsError
+import dev.italopaulino.droidtunes.core.testing.fixtures.aPaginatedSongsResult
 import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
+import dev.italopaulino.droidtunes.core.testing.fixtures.anEmptyPaginatedResult
 import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.SearchSongsUseCase
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
@@ -48,11 +51,27 @@ class SearchViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun givenSearchReturns(
+        count: Int,
+        total: Int = count,
+    ) {
+        fakeRepository.searchResult = aPaginatedSongsResult(count = count, total = total)
+    }
+
+    private fun givenSearchFails(error: DataError.Network = DataError.Network.SERVER_ERROR) {
+        fakeRepository.searchResult = aPaginatedSongsError(error)
+    }
+
+    private fun givenRecentlyPlayed(count: Int) {
+        fakeRepository.recentlyPlayedFlow.value = songs(count)
+    }
+
     // region Init & Initial State
 
     @Test
     fun `initial state has search inactive and empty songs`() =
         runTest {
+            // Given / When / Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.isSearchActive).isFalse()
@@ -65,9 +84,10 @@ class SearchViewModelTest {
     @Test
     fun `recently played is collected on init`() =
         runTest {
-            val songs = songs(5)
-            fakeRepository.recentlyPlayedFlow.value = songs
+            // Given
+            givenRecentlyPlayed(5)
 
+            // When / Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.recentlyPlayed.size).isEqualTo(5)
@@ -77,8 +97,10 @@ class SearchViewModelTest {
     @Test
     fun `recently played is empty on init when no songs played`() =
         runTest {
+            // Given
             fakeRepository.recentlyPlayedFlow.value = emptyList()
 
+            // When / Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.recentlyPlayed).isEmpty()
@@ -93,8 +115,10 @@ class SearchViewModelTest {
     @Test
     fun `on search icon click activates search`() =
         runTest {
+            // When
             viewModel.onAction(SearchAction.OnSearchIconClick)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.isSearchActive).isTrue()
@@ -108,15 +132,13 @@ class SearchViewModelTest {
     @Test
     fun `query change with debounce triggers search`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
+            // Given
+            givenSearchReturns(count = 20, total = 20)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("query"))
 
+            // Then
             viewModel.state.test {
                 assertThat(awaitItem().isLoading).isFalse()
                 advanceTimeBy(350)
@@ -129,16 +151,14 @@ class SearchViewModelTest {
     @Test
     fun `search success populates songs and hasMorePages`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
+            // Given
+            givenSearchReturns(count = 50, total = 50)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(20)
@@ -150,13 +170,14 @@ class SearchViewModelTest {
     @Test
     fun `search empty results shows empty state`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(emptyList(), 0),
-            )
+            // Given
+            fakeRepository.searchResult = anEmptyPaginatedResult()
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs).isEmpty()
@@ -167,11 +188,14 @@ class SearchViewModelTest {
     @Test
     fun `search error emits snackbar event`() =
         runTest {
-            fakeRepository.searchResult = Result.Error(DataError.Network.SERVER_ERROR)
+            // Given
+            givenSearchFails(DataError.Network.SERVER_ERROR)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // Then
             val event = viewModel.events.first()
             val snackbar = event as SearchEvent.ShowSnackbar
             val message = snackbar.message as UiText.StringResource
@@ -185,18 +209,15 @@ class SearchViewModelTest {
     @Test
     fun `load more appends results`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
+            // Given
+            givenSearchReturns(count = 50, total = 50)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
-
             viewModel.onAction(SearchAction.OnLoadMore)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(40)
@@ -208,21 +229,17 @@ class SearchViewModelTest {
     @Test
     fun `load more error emits snackbar and keeps previous list`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 50, total = 50)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
+            givenSearchFails(DataError.Network.NO_INTERNET)
 
-            fakeRepository.searchResult = Result.Error(DataError.Network.NO_INTERNET)
-
+            // When
             viewModel.onAction(SearchAction.OnLoadMore)
             advanceTimeBy(350)
 
+            // Then
             val event = viewModel.events.first()
             val snackbar = event as SearchEvent.ShowSnackbar
             val message = snackbar.message as UiText.StringResource
@@ -237,25 +254,16 @@ class SearchViewModelTest {
     @Test
     fun `refresh reloads from offset zero`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 20, total = 20)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
+            givenSearchReturns(count = 25, total = 25)
 
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(25),
-                    totalAvailable = 25,
-                ),
-            )
-
+            // When
             viewModel.onAction(SearchAction.OnRefresh)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(20)
@@ -266,18 +274,15 @@ class SearchViewModelTest {
     @Test
     fun `clear query resets state`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 20, total = 20)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // When
             viewModel.onAction(SearchAction.OnClearQueryClick)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.query).isEmpty()
@@ -294,18 +299,15 @@ class SearchViewModelTest {
     @Test
     fun `blank query clears results and shows recently played`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 20, total = 20)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange(""))
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs).isEmpty()
@@ -316,18 +318,16 @@ class SearchViewModelTest {
     @Test
     fun `rapid query changes cancel previous search`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
+            // Given
+            givenSearchReturns(count = 20, total = 20)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("a"))
             viewModel.onAction(SearchAction.OnQueryChange("ab"))
             viewModel.onAction(SearchAction.OnQueryChange("abc"))
             advanceTimeBy(350)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.query).isEqualTo("abc")
@@ -338,30 +338,25 @@ class SearchViewModelTest {
     @Test
     fun `refresh cancels pending debounced search`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = listOf(
-                        aSong(trackName = "First"),
-                    ),
-                    totalAvailable = 1,
-                ),
+            // Given
+            givenSearchReturns(
+                count = 1,
+                total = 1,
             )
-
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(100)
-
             fakeRepository.searchResult = Result.Success(
                 PaginatedData(
-                    items = listOf(
-                        aSong(trackId = 2, trackName = "Refreshed"),
-                    ),
+                    items = listOf(aSong(trackId = 2, trackName = "Refreshed")),
                     totalAvailable = 1,
                 ),
             )
 
+            // When
             viewModel.onAction(SearchAction.OnRefresh)
             advanceTimeBy(350)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.first().trackName).isEqualTo("Refreshed")
@@ -372,20 +367,16 @@ class SearchViewModelTest {
     @Test
     fun `load more does not trigger when search job is active`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 50, total = 50)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(100)
 
+            // When
             viewModel.onAction(SearchAction.OnLoadMore)
-
             advanceTimeBy(300)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(20)
@@ -400,14 +391,19 @@ class SearchViewModelTest {
     @Test
     fun `search icon click when already active is no-op`() =
         runTest {
+            // Given
             viewModel.onAction(SearchAction.OnSearchIconClick)
+
+            // When / Then
             viewModel.state.test {
                 val firstState = awaitItem()
                 assertThat(firstState.isSearchActive).isTrue()
             }
 
+            // When
             viewModel.onAction(SearchAction.OnSearchIconClick)
 
+            // Then
             viewModel.state.test {
                 val secondState = awaitItem()
                 assertThat(secondState.isSearchActive).isTrue()
@@ -417,16 +413,14 @@ class SearchViewModelTest {
     @Test
     fun `search success on last page sets hasMorePages to false`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(10),
-                    totalAvailable = 10,
-                ),
-            )
+            // Given
+            givenSearchReturns(count = 10, total = 10)
 
+            // When
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(10)
@@ -437,21 +431,17 @@ class SearchViewModelTest {
     @Test
     fun `refresh error emits snackbar and keeps previous list`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 20, total = 20)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
+            givenSearchFails(DataError.Network.SERVER_ERROR)
 
-            fakeRepository.searchResult = Result.Error(DataError.Network.SERVER_ERROR)
-
+            // When
             viewModel.onAction(SearchAction.OnRefresh)
             advanceTimeBy(350)
 
+            // Then
             val event = viewModel.events.first()
             val snackbar = event as SearchEvent.ShowSnackbar
             val message = snackbar.message as UiText.StringResource
@@ -466,16 +456,14 @@ class SearchViewModelTest {
     @Test
     fun `refresh does not trigger when query is blank`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(20),
-                    totalAvailable = 20,
-                ),
-            )
+            // Given
+            givenSearchReturns(count = 20, total = 20)
 
+            // When
             viewModel.onAction(SearchAction.OnRefresh)
             advanceTimeBy(350)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs).isEmpty()
@@ -490,18 +478,15 @@ class SearchViewModelTest {
     @Test
     fun `load more does not trigger when hasMorePages is false`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(10),
-                    totalAvailable = 10,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 10, total = 10)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // When
             viewModel.onAction(SearchAction.OnLoadMore)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(10)
@@ -512,20 +497,16 @@ class SearchViewModelTest {
     @Test
     fun `load more does not trigger when query is blank`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
-
+            // Given
+            givenSearchReturns(count = 50, total = 50)
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
-
             viewModel.onAction(SearchAction.OnClearQueryClick)
 
+            // When
             viewModel.onAction(SearchAction.OnLoadMore)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs).isEmpty()
@@ -536,15 +517,15 @@ class SearchViewModelTest {
     @Test
     fun `load more does not trigger after empty state`() =
         runTest {
-            fakeRepository.searchResult = Result.Success(
-                PaginatedData(emptyList(), 0),
-            )
-
+            // Given
+            fakeRepository.searchResult = anEmptyPaginatedResult()
             viewModel.onAction(SearchAction.OnQueryChange("query"))
             advanceTimeBy(350)
 
+            // When
             viewModel.onAction(SearchAction.OnLoadMore)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs).isEmpty()
@@ -556,8 +537,10 @@ class SearchViewModelTest {
     @Test
     fun `clear query click without active search is no-op`() =
         runTest {
+            // When
             viewModel.onAction(SearchAction.OnClearQueryClick)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.query).isEmpty()
@@ -578,10 +561,13 @@ class SearchViewModelTest {
     @Test
     fun `on more options click sets selected song`() =
         runTest {
+            // Given
             val song = aSong(trackName = "Song")
 
+            // When
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.selectedSong).isEqualTo(song)
@@ -591,11 +577,14 @@ class SearchViewModelTest {
     @Test
     fun `on dismiss bottom sheet clears selected song`() =
         runTest {
+            // Given
             val song = aSong(trackName = "Song")
             viewModel.onAction(SearchAction.OnMoreOptionsClick(song))
 
+            // When
             viewModel.onAction(SearchAction.OnDismissBottomSheet)
 
+            // Then
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.selectedSong).isEqualTo(null)

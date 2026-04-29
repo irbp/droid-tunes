@@ -6,12 +6,13 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.network.testing.SEARCH_SONGS_RESPONSE
 import dev.italopaulino.droidtunes.core.network.testing.createMockNetworkClient
+import dev.italopaulino.droidtunes.core.network.testing.mockEngineRespondingError
+import dev.italopaulino.droidtunes.core.network.testing.mockEngineRespondingJson
+import dev.italopaulino.droidtunes.core.network.testing.mockEngineThrowing
 import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -22,35 +23,13 @@ class KtorSongRemoteDataSourceTest {
     @Test
     fun `search songs parses response correctly`() =
         runTest {
-            val json = """
-            {
-                "resultCount": 1,
-                "results": [
-                    {
-                        "trackId": 123,
-                        "trackName": "Hello",
-                        "artistName": "Adele",
-                        "collectionName": "25",
-                        "artworkUrl100": "https://artwork.com/100x100bb.jpg",
-                        "previewUrl": "https://preview.com/hello.mp3",
-                        "trackTimeMillis": 200000
-                    }
-                ]
-            }
-            """.trimIndent()
+            // Given
+            val dataSource = createDataSource(mockEngineRespondingJson(SEARCH_SONGS_RESPONSE))
 
-            val mockEngine = MockEngine {
-                respond(
-                    content = json,
-                    status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json"),
-                )
-            }
-
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.searchSongs("adele", 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.totalAvailable).isEqualTo(1)
@@ -62,85 +41,74 @@ class KtorSongRemoteDataSourceTest {
     @Test
     fun `maps 500 to server error`() =
         runTest {
-            val mockEngine = MockEngine {
-                respondError(HttpStatusCode.InternalServerError)
-            }
+            // Given
+            val dataSource = createDataSource(mockEngineRespondingError(HttpStatusCode.InternalServerError))
 
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.searchSongs("query", 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.SERVER_ERROR))
         }
 
     @Test
     fun `maps 404 to not found error`() =
         runTest {
-            val mockEngine = MockEngine {
-                respondError(HttpStatusCode.NotFound)
-            }
+            // Given
+            val dataSource = createDataSource(mockEngineRespondingError(HttpStatusCode.NotFound))
 
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.searchSongs("query", 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.NOT_FOUND))
         }
 
     @Test
     fun `maps connection error to no internet`() =
         runTest {
-            val mockEngine = MockEngine {
-                throw java.io.IOException("No internet")
-            }
+            // Given
+            val dataSource = createDataSource(mockEngineThrowing(java.io.IOException("No internet")))
 
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.searchSongs("query", 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.NO_INTERNET))
         }
 
     @Test
     fun `maps invalid json to serialization error`() =
         runTest {
-            val mockEngine = MockEngine {
-                respond(
-                    content = "invalid json",
-                    status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json"),
-                )
-            }
+            // Given
+            val dataSource = createDataSource(mockEngineRespondingJson("invalid json"))
 
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.searchSongs("query", 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.SERIALIZATION))
         }
 
     @Test
     fun `handles empty results from api`() =
         runTest {
-            val json = """
-            {
-                "resultCount": 0,
-                "results": []
-            }
-            """.trimIndent()
+            // Given
+            val dataSource = createDataSource(
+                mockEngineRespondingJson(
+                    """
+                {
+                    "resultCount": 0,
+                    "results": []
+                }
+                    """.trimIndent(),
+                ),
+            )
 
-            val mockEngine = MockEngine {
-                respond(
-                    content = json,
-                    status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json"),
-                )
-            }
-
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.searchSongs("unknown", 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.totalAvailable).isEqualTo(0)

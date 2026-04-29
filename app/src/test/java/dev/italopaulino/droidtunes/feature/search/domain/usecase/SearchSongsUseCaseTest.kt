@@ -9,28 +9,35 @@ import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
+import dev.italopaulino.droidtunes.core.testing.fixtures.aPaginatedSongsResult
+import dev.italopaulino.droidtunes.core.testing.fixtures.anEmptyPaginatedResult
 import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.search.domain.SearchError
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.test.runTest
+import org.junit.Before
 import org.junit.Test
 
 class SearchSongsUseCaseTest {
-    private val repository = FakeSongRepository()
-    private val useCase = SearchSongsUseCase(repository)
+    private lateinit var repository: FakeSongRepository
+    private lateinit var useCase: SearchSongsUseCase
+
+    @Before
+    fun setUp() {
+        repository = FakeSongRepository()
+        useCase = SearchSongsUseCase(repository)
+    }
 
     @Test
     fun `returns paginated result on valid query`() =
         runTest {
-            repository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
+            // Given
+            repository.searchResult = aPaginatedSongsResult(count = 50, total = 50)
 
+            // When
             val result = useCase("query", offset = 0, limit = 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).hasSize(20)
@@ -40,59 +47,69 @@ class SearchSongsUseCaseTest {
     @Test
     fun `returns empty query error`() =
         runTest {
+            // When
             val result = useCase("", offset = 0, limit = 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(SearchError.EMPTY_QUERY))
         }
 
     @Test
     fun `returns invalid pagination error when offset is negative`() =
         runTest {
+            // When
             val result = useCase("query", offset = -1, limit = 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(SearchError.INVALID_PAGINATION))
         }
 
     @Test
     fun `returns invalid pagination error when limit is zero`() =
         runTest {
+            // When
             val result = useCase("query", offset = 0, limit = 0)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(SearchError.INVALID_PAGINATION))
         }
 
     @Test
     fun `trims query before searching`() =
         runTest {
-            repository.searchResult = Result.Success(PaginatedData(emptyList(), 0))
+            // Given
+            repository.searchResult = anEmptyPaginatedResult()
 
+            // When
             useCase("  query  ", offset = 0, limit = 20)
 
+            // Then
             assertThat(repository.lastQuery).isEqualTo("query")
         }
 
     @Test
     fun `calculates api limit correctly`() =
         runTest {
+            // Given
             repository.searchResult = Result.Success(PaginatedData(songs(60), 60))
 
+            // When
             useCase("query", offset = 40, limit = 20)
 
+            // Then
             assertThat(repository.lastLimit).isEqualTo(60)
         }
 
     @Test
     fun `returns correct page slice`() =
         runTest {
-            repository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(60),
-                    totalAvailable = 60,
-                ),
-            )
+            // Given
+            repository.searchResult = aPaginatedSongsResult(count = 60, total = 60)
 
+            // When
             val result = useCase("query", offset = 20, limit = 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).hasSize(20)
@@ -103,15 +120,13 @@ class SearchSongsUseCaseTest {
     @Test
     fun `last page has no more pages`() =
         runTest {
-            repository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(50),
-                    totalAvailable = 50,
-                ),
-            )
+            // Given
+            repository.searchResult = aPaginatedSongsResult(count = 50, total = 50)
 
+            // When
             val result = useCase("query", offset = 40, limit = 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).hasSize(10)
@@ -121,15 +136,13 @@ class SearchSongsUseCaseTest {
     @Test
     fun `empty page when offset exceeds total`() =
         runTest {
-            repository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(30),
-                    totalAvailable = 30,
-                ),
-            )
+            // Given
+            repository.searchResult = aPaginatedSongsResult(count = 30, total = 30)
 
+            // When
             val result = useCase("query", offset = 40, limit = 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).isEmpty()
@@ -139,36 +152,46 @@ class SearchSongsUseCaseTest {
     @Test
     fun `propagates repository error directly`() =
         runTest {
+            // Given
             repository.searchResult = Result.Error(DataError.Network.SERVER_ERROR)
 
+            // When
             val result = useCase("query", offset = 0, limit = 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.SERVER_ERROR))
         }
 
     @Test
     fun `returns invalid pagination error when limit is negative`() =
         runTest {
+            // When
             val result = useCase("query", offset = 0, limit = -1)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(SearchError.INVALID_PAGINATION))
         }
 
     @Test
     fun `returns empty query error when query is blank spaces`() =
         runTest {
+            // When
             val result = useCase("   ", offset = 0, limit = 20)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(SearchError.EMPTY_QUERY))
         }
 
     @Test
     fun `returns success with empty items when repository returns empty list`() =
         runTest {
-            repository.searchResult = Result.Success(PaginatedData(emptyList(), 0))
+            // Given
+            repository.searchResult = anEmptyPaginatedResult()
 
+            // When
             val result = useCase("query", offset = 0, limit = 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).isEmpty()
@@ -178,10 +201,13 @@ class SearchSongsUseCaseTest {
     @Test
     fun `uses max api limit when offset is zero and limit equals max`() =
         runTest {
+            // Given
             repository.searchResult = Result.Success(PaginatedData(songs(200), 200))
 
+            // When
             val result = useCase("query", offset = 0, limit = 200)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).hasSize(200)
@@ -191,15 +217,13 @@ class SearchSongsUseCaseTest {
     @Test
     fun `hasMorePages false when API returns fewer items than apiLimit`() =
         runTest {
-            repository.searchResult = Result.Success(
-                PaginatedData(
-                    items = songs(15),
-                    totalAvailable = 15,
-                ),
-            )
+            // Given
+            repository.searchResult = aPaginatedSongsResult(count = 15, total = 15)
 
+            // When
             val result = useCase("query", offset = 0, limit = 20)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.items).hasSize(15)

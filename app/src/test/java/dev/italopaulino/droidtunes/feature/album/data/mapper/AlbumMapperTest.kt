@@ -10,14 +10,17 @@ import org.junit.Test
 class AlbumMapperTest {
     @Test
     fun `dto to domain maps all fields`() {
+        // Given
         val dto = anAlbumDto(
             collectionId = 123L,
             collectionName = "Album Name",
             trackCount = 10,
         )
 
+        // When
         val domain = dto.toAlbum()
 
+        // Then
         assertThat(domain.collectionId).isEqualTo(123)
         assertThat(domain.collectionName).isEqualTo("Album Name")
         assertThat(domain.artistName).isEqualTo("Artist")
@@ -30,6 +33,7 @@ class AlbumMapperTest {
 
     @Test
     fun `entity to domain maps all fields`() {
+        // Given
         val entity = anAlbumEntity(
             collectionId = 456L,
             collectionName = "Entity Album",
@@ -41,8 +45,10 @@ class AlbumMapperTest {
             primaryGenreName = "Rock",
         )
 
+        // When
         val domain = entity.toAlbum()
 
+        // Then
         assertThat(domain.collectionId).isEqualTo(456)
         assertThat(domain.collectionName).isEqualTo("Entity Album")
         assertThat(domain.artistName).isEqualTo("Singer")
@@ -55,6 +61,7 @@ class AlbumMapperTest {
 
     @Test
     fun `domain to entity maps all fields`() {
+        // Given
         val album = anAlbum(
             collectionId = 789L,
             collectionName = "My Album",
@@ -66,8 +73,10 @@ class AlbumMapperTest {
             primaryGenreName = "Jazz",
         )
 
+        // When
         val entity = album.toEntity()
 
+        // Then
         assertThat(entity.collectionId).isEqualTo(789)
         assertThat(entity.collectionName).isEqualTo("My Album")
         assertThat(entity.artistName).isEqualTo("My Artist")

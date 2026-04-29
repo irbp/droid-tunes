@@ -6,12 +6,13 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.network.testing.ALBUM_WITH_SONGS_RESPONSE
 import dev.italopaulino.droidtunes.core.network.testing.createMockNetworkClient
+import dev.italopaulino.droidtunes.core.network.testing.mockEngineRespondingError
+import dev.italopaulino.droidtunes.core.network.testing.mockEngineRespondingJson
+import dev.italopaulino.droidtunes.core.network.testing.mockEngineThrowing
 import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -22,63 +23,15 @@ class KtorAlbumRemoteDataSourceTest {
     @Test
     fun `fetch album with songs parses response correctly`() =
         runTest {
-            val json = """
-            {
-                "resultCount": 3,
-                "results": [
-                    {
-                        "wrapperType": "collection",
-                        "collectionType": "Album",
-                        "collectionId": 123,
-                        "collectionName": "Test Album",
-                        "artistName": "Test Artist",
-                        "artworkUrl100": "https://artwork.com/100x100bb.jpg",
-                        "trackCount": 2,
-                        "releaseDate": "2024-01-01T07:00:00Z",
-                        "primaryGenreName": "Pop"
-                    },
-                    {
-                        "wrapperType": "track",
-                        "kind": "song",
-                        "trackId": 10,
-                        "trackName": "Song 1",
-                        "artistName": "Test Artist",
-                        "collectionName": "Test Album",
-                        "collectionId": 123,
-                        "artworkUrl100": "https://artwork.com/100x100bb.jpg",
-                        "previewUrl": "https://preview.com/1.mp3",
-                        "trackTimeMillis": 200000,
-                        "trackNumber": 1
-                    },
-                    {
-                        "wrapperType": "track",
-                        "kind": "song",
-                        "trackId": 11,
-                        "trackName": "Song 2",
-                        "artistName": "Test Artist",
-                        "collectionName": "Test Album",
-                        "collectionId": 123,
-                        "artworkUrl100": "https://artwork.com/100x100bb.jpg",
-                        "previewUrl": "https://preview.com/2.mp3",
-                        "trackTimeMillis": 250000,
-                        "trackNumber": 2
-                    }
-                ]
-            }
-            """.trimIndent()
+            // Given
+            val dataSource = createDataSource(
+                mockEngineRespondingJson(ALBUM_WITH_SONGS_RESPONSE),
+            )
 
-            val mockEngine = MockEngine {
-                respond(
-                    content = json,
-                    status = HttpStatusCode.OK,
-                    headers = headersOf("Content-Type", "application/json"),
-                )
-            }
-
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.fetchAlbumWithSongs(123)
 
+            // Then
             assertThat(result is Result.Success).isTrue()
             val data = (result as Result.Success).data
             assertThat(data.first.collectionId).isEqualTo(123)
@@ -91,28 +44,26 @@ class KtorAlbumRemoteDataSourceTest {
     @Test
     fun `maps 500 to server error`() =
         runTest {
-            val mockEngine = MockEngine {
-                respondError(HttpStatusCode.InternalServerError)
-            }
+            // Given
+            val dataSource = createDataSource(mockEngineRespondingError(HttpStatusCode.InternalServerError))
 
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.fetchAlbumWithSongs(1)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.SERVER_ERROR))
         }
 
     @Test
     fun `maps connection error to no internet`() =
         runTest {
-            val mockEngine = MockEngine {
-                throw java.io.IOException("No internet")
-            }
+            // Given
+            val dataSource = createDataSource(mockEngineThrowing(java.io.IOException("No internet")))
 
-            val dataSource = createDataSource(mockEngine)
-
+            // When
             val result = dataSource.fetchAlbumWithSongs(1)
 
+            // Then
             assertThat(result).isEqualTo(Result.Error(DataError.Network.NO_INTERNET))
         }
 }

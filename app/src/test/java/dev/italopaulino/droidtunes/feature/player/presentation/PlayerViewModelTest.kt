@@ -10,10 +10,11 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
+import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
+import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayerState
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.player.testing.fakes.FakeAudioPlayer
@@ -69,36 +70,28 @@ class PlayerViewModelTest {
             ),
         )
 
-    private fun songs(count: Int): List<Song> =
-        (1..count).map { i ->
-            Song(
-                trackId = i.toLong(),
-                trackName = "Song $i",
-                artistName = "Artist",
-                collectionName = "Album",
-                collectionId = 1L,
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 5000L,
-                trackNumber = i,
-            )
-        }
+    private fun createViewModel(
+        collectionId: Long = 1L,
+        trackId: Long = 1L,
+    ): PlayerViewModel =
+        PlayerViewModel(
+            audioPlayer = fakeAudioPlayer,
+            getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
+            markSongAsPlayedUseCase = markSongAsPlayedUseCase,
+            savedStateHandle = createSavedStateHandle(collectionId, trackId),
+        )
+
+    private fun TestScope.givenPlayerState(state: AudioPlayerState) {
+        fakeAudioPlayer.emitState(state)
+        runCurrent()
+    }
 
     private inline fun testWithViewModel(
         collectionId: Long = 1L,
         trackId: Long = 1L,
         crossinline block: suspend TestScope.(PlayerViewModel) -> Unit,
     ) = runTest(testDispatcher) {
-        val viewModel = PlayerViewModel(
-            audioPlayer = fakeAudioPlayer,
-            getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
-            markSongAsPlayedUseCase = markSongAsPlayedUseCase,
-            savedStateHandle = createSavedStateHandle(
-                collectionId = collectionId,
-                trackId = trackId,
-            ),
-        )
+        val viewModel = createViewModel(collectionId, trackId)
         try {
             block(viewModel)
         } finally {
@@ -111,6 +104,7 @@ class PlayerViewModelTest {
     @Test
     fun `initial state has isLoading true`() =
         testWithViewModel { viewModel ->
+            // Then
             val state = viewModel.state.value
             assertThat(state.isLoading).isTrue()
             assertThat(state.albumWithSongs).isNull()
@@ -123,25 +117,16 @@ class PlayerViewModelTest {
     @Test
     fun `song without album loads as single item playlist`() =
         runTest(testDispatcher) {
-            val viewModel = PlayerViewModel(
-                audioPlayer = fakeAudioPlayer,
-                getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
-                markSongAsPlayedUseCase = markSongAsPlayedUseCase,
-                savedStateHandle = createSavedStateHandle(collectionId = 99L, trackId = 5L),
-            )
-            val song = Song(
+            // Given
+            val viewModel = createViewModel(collectionId = 99L, trackId = 5L)
+            val song = aSong(
                 trackId = 5L,
                 trackName = "Standalone Song",
-                artistName = "Artist",
                 collectionName = "",
                 collectionId = 0L,
-                artworkUrlSmall = "url",
-                artworkUrlLarge = "url600",
-                previewUrl = "preview",
-                trackTimeMillis = 5000L,
-                trackNumber = 1,
             )
 
+            // When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isLoading).isTrue()
@@ -157,6 +142,7 @@ class PlayerViewModelTest {
                 assertThat(updatedState.currentSong?.trackName).isEqualTo("Standalone Song")
             }
 
+            // Then
             assertThat(fakeAudioPlayer.preparedPlaylist).isEqualTo(listOf(song))
             assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(0)
 
@@ -166,13 +152,10 @@ class PlayerViewModelTest {
     @Test
     fun `null song without album shows empty state`() =
         runTest(testDispatcher) {
-            val viewModel = PlayerViewModel(
-                audioPlayer = fakeAudioPlayer,
-                getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
-                markSongAsPlayedUseCase = markSongAsPlayedUseCase,
-                savedStateHandle = createSavedStateHandle(collectionId = 99L, trackId = 5L),
-            )
+            // Given
+            val viewModel = createViewModel(collectionId = 99L, trackId = 5L)
 
+            // When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isLoading).isTrue()
@@ -196,11 +179,13 @@ class PlayerViewModelTest {
     @Test
     fun `album loaded prepares audio player with correct index`() =
         testWithViewModel(trackId = 2L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(3),
             )
 
+            // When
             viewModel.state.test {
                 val initialState = awaitItem()
                 assertThat(initialState.isLoading).isTrue()
@@ -215,6 +200,7 @@ class PlayerViewModelTest {
                 assertThat(playerState.currentSongIndex).isEqualTo(1)
             }
 
+            // Then
             assertThat(fakeAudioPlayer.preparedPlaylist).isEqualTo(album.songs)
             assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(1)
         }
@@ -222,11 +208,13 @@ class PlayerViewModelTest {
     @Test
     fun `trackId not found falls back to index zero`() =
         testWithViewModel(trackId = 99L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(3),
             )
 
+            // When
             viewModel.state.test {
                 awaitItem() // loading
                 fakeRepository.emitAlbum(album)
@@ -236,17 +224,20 @@ class PlayerViewModelTest {
                 assertThat(state.isLoading).isFalse()
             }
 
+            // Then
             assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(0)
         }
 
     @Test
     fun `album with empty songs shows empty state`() =
         testWithViewModel { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = emptyList(),
             )
 
+            // When
             viewModel.state.test {
                 awaitItem() // loading
                 fakeRepository.emitAlbum(album)
@@ -262,6 +253,7 @@ class PlayerViewModelTest {
     @Test
     fun `null album shows empty state`() =
         testWithViewModel { viewModel ->
+            // When
             viewModel.state.test {
                 awaitItem() // loading
                 fakeRepository.emitAlbum(null)
@@ -281,14 +273,15 @@ class PlayerViewModelTest {
     @Test
     fun `audio player state is reflected in view model state`() =
         testWithViewModel { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
 
+            // When
             fakeAudioPlayer.emitState(
                 AudioPlayerState(
                     isPlaying = true,
@@ -301,6 +294,7 @@ class PlayerViewModelTest {
             )
             runCurrent()
 
+            // Then
             val state = viewModel.state.value
             assertThat(state.isPlaying).isTrue()
             assertThat(state.currentPositionMs).isEqualTo(3000L)
@@ -316,21 +310,25 @@ class PlayerViewModelTest {
     @Test
     fun `play pause click delegates to audio player`() =
         testWithViewModel { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
+            givenPlayerState(AudioPlayerState(isPlaying = true))
 
-            fakeAudioPlayer.emitState(AudioPlayerState(isPlaying = true))
-            runCurrent()
-
+            // When
             viewModel.onAction(PlayerAction.OnPlayPauseClick)
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.isPlaying).isFalse()
 
+            // When
             viewModel.onAction(PlayerAction.OnPlayPauseClick)
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.isPlaying).isTrue()
         }
 
@@ -341,36 +339,38 @@ class PlayerViewModelTest {
     @Test
     fun `next click delegates to audio player`() =
         testWithViewModel(trackId = 1L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
+            givenPlayerState(AudioPlayerState(currentSongIndex = 0))
 
-            fakeAudioPlayer.emitState(AudioPlayerState(currentSongIndex = 0))
-            runCurrent()
-
+            // When
             viewModel.onAction(PlayerAction.OnNextClick)
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.currentSongIndex).isEqualTo(1)
         }
 
     @Test
     fun `previous click delegates to audio player`() =
         testWithViewModel(trackId = 2L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
+            givenPlayerState(AudioPlayerState(currentSongIndex = 1))
 
-            fakeAudioPlayer.emitState(AudioPlayerState(currentSongIndex = 1))
-            runCurrent()
-
+            // When
             viewModel.onAction(PlayerAction.OnPreviousClick)
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.currentSongIndex).isEqualTo(0)
         }
 
@@ -381,15 +381,18 @@ class PlayerViewModelTest {
     @Test
     fun `seek delegates to audio player`() =
         testWithViewModel { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
 
+            // When
             viewModel.onAction(PlayerAction.OnSeek(2000L))
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.currentPositionMs).isEqualTo(2000L)
         }
 
@@ -400,21 +403,25 @@ class PlayerViewModelTest {
     @Test
     fun `repeat toggle delegates to audio player`() =
         testWithViewModel { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
+            givenPlayerState(AudioPlayerState(isRepeatEnabled = false))
 
-            fakeAudioPlayer.emitState(AudioPlayerState(isRepeatEnabled = false))
-            runCurrent()
-
+            // When
             viewModel.onAction(PlayerAction.OnRepeatToggle)
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.isRepeatEnabled).isTrue()
 
+            // When
             viewModel.onAction(PlayerAction.OnRepeatToggle)
+
+            // Then
             assertThat(fakeAudioPlayer.state.value.isRepeatEnabled).isFalse()
         }
 
@@ -425,50 +432,55 @@ class PlayerViewModelTest {
     @Test
     fun `init marks initial track as played`() =
         testWithViewModel(trackId = 1L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
 
+            // When
             fakeRepository.emitAlbum(album)
             runCurrent()
 
+            // Then
             assertThat(fakeSongRepository.markedTrackIds).contains(1L)
         }
 
     @Test
     fun `audio player song index change marks new track as played`() =
         testWithViewModel(trackId = 1L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
-
             fakeSongRepository.markedTrackIds.clear()
-            fakeAudioPlayer.emitState(AudioPlayerState(currentSongIndex = 1))
-            runCurrent()
 
+            // When
+            givenPlayerState(AudioPlayerState(currentSongIndex = 1))
+
+            // Then
             assertThat(fakeSongRepository.markedTrackIds).contains(2L)
         }
 
     @Test
     fun `same song index does not mark again`() =
         testWithViewModel(trackId = 1L) { viewModel ->
+            // Given
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
-
             fakeRepository.emitAlbum(album)
             runCurrent()
-
             fakeSongRepository.markedTrackIds.clear()
-            fakeAudioPlayer.emitState(AudioPlayerState(currentPositionMs = 1000L))
-            runCurrent()
 
+            // When
+            givenPlayerState(AudioPlayerState(currentPositionMs = 1000L))
+
+            // Then
             assertThat(fakeSongRepository.markedTrackIds).isEmpty()
         }
 
@@ -479,6 +491,7 @@ class PlayerViewModelTest {
     @Test
     fun `flow emits updated album reflects new song list`() =
         testWithViewModel(trackId = 1L) { viewModel ->
+            // Given
             val initialAlbum = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
@@ -488,6 +501,7 @@ class PlayerViewModelTest {
                 songs = songs(3),
             )
 
+            // When
             viewModel.state.test {
                 awaitItem() // loading
                 fakeRepository.emitAlbum(initialAlbum)
@@ -504,6 +518,7 @@ class PlayerViewModelTest {
     @Test
     fun `album flow update does not re prepare audio player`() =
         testWithViewModel(trackId = 1L) { viewModel ->
+            // Given
             val initialAlbum = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
@@ -512,13 +527,14 @@ class PlayerViewModelTest {
                 album = anAlbum(collectionId = 1L),
                 songs = songs(3),
             )
-
             fakeRepository.emitAlbum(initialAlbum)
             runCurrent()
 
+            // When
             fakeRepository.emitAlbum(updatedAlbum)
             runCurrent()
 
+            // Then
             assertThat(fakeAudioPlayer.preparedPlaylist).isEqualTo(initialAlbum.songs)
             assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(0)
         }
