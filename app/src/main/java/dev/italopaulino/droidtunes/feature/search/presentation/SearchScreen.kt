@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -360,6 +361,28 @@ private fun SearchContent(
 }
 
 @Composable
+private fun EmptyRecentlyPlayedPlaceholder(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.History,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.empty_recently_played),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+@Composable
 private fun SongList(
     state: SearchState,
     lazyListState: androidx.compose.foundation.lazy.LazyListState,
@@ -371,18 +394,43 @@ private fun SongList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {
-        if (!state.isSearchActive && state.recentlyPlayed.isNotEmpty()) {
-            items(
-                count = state.recentlyPlayed.size,
-                key = { index -> state.recentlyPlayed[index].trackId },
-            ) { index ->
-                val song = state.recentlyPlayed[index]
-                SongItem(
-                    song = song,
-                    onClick = { onSongClick(song) },
-                    onMoreOptionsClick = { onMoreOptionsClick(song) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        if (!state.isSearchActive) {
+            when {
+                state.isLoadingRecent -> {
+                    item(key = "loading_recent") {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
+                }
+
+                state.recentlyPlayed.isNotEmpty() -> {
+                    items(
+                        count = state.recentlyPlayed.size,
+                        key = { index -> state.recentlyPlayed[index].trackId },
+                    ) { index ->
+                        val song = state.recentlyPlayed[index]
+                        SongItem(
+                            song = song,
+                            onClick = { onSongClick(song) },
+                            onMoreOptionsClick = { onMoreOptionsClick(song) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
+                else -> {
+                    item(key = "empty_recently_played") {
+                        EmptyRecentlyPlayedPlaceholder(
+                            modifier = Modifier.fillParentMaxSize(),
+                        )
+                    }
+                }
             }
         }
 

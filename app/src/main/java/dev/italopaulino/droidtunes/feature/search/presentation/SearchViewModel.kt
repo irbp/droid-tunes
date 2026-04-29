@@ -41,7 +41,12 @@ class SearchViewModel(
             songRepository
                 .getRecentlyPlayed()
                 .collect { recentlyPlayed ->
-                    _state.update { it.copy(recentlyPlayed = recentlyPlayed) }
+                    _state.update {
+                        it.copy(
+                            recentlyPlayed = recentlyPlayed,
+                            isLoadingRecent = false,
+                        )
+                    }
                 }
         }
     }

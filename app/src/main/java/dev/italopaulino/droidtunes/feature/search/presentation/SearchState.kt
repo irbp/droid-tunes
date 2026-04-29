@@ -8,6 +8,7 @@ data class SearchState(
     val isSearchActive: Boolean = false,
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
+    val isLoadingRecent: Boolean = true,
     val songs: List<Song> = emptyList(),
     val recentlyPlayed: List<Song> = emptyList(),
     val hasMorePages: Boolean = false,

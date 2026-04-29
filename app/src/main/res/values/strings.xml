@@ -18,6 +18,7 @@
     <string name="cd_view_album">View album</string>
     <string name="cd_back_button">Back</string>
     <string name="empty_album">No songs found for this album</string>
+    <string name="empty_recently_played">No recently played songs yet</string>
     <string name="player_title">Now playing</string>
     <string name="cd_play">Play</string>
     <string name="cd_pause">Pause</string>

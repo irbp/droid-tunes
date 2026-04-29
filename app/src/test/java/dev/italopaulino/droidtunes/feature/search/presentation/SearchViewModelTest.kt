@@ -55,13 +55,10 @@ class SearchViewModelTest {
         runTest {
             viewModel.state.test {
                 val state = awaitItem()
-                assertThat(state).isEqualTo(
-                    SearchState(
-                        isSearchActive = false,
-                        isLoading = false,
-                        error = null,
-                    ),
-                )
+                assertThat(state.isSearchActive).isFalse()
+                assertThat(state.isLoading).isFalse()
+                assertThat(state.songs).isEmpty()
+                assertThat(state.error).isEqualTo(null)
             }
         }
 
@@ -74,6 +71,18 @@ class SearchViewModelTest {
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.recentlyPlayed.size).isEqualTo(5)
+            }
+        }
+
+    @Test
+    fun `recently played is empty on init when no songs played`() =
+        runTest {
+            fakeRepository.recentlyPlayedFlow.value = emptyList()
+
+            viewModel.state.test {
+                val state = awaitItem()
+                assertThat(state.recentlyPlayed).isEmpty()
+                assertThat(state.isSearchActive).isFalse()
             }
         }
 
@@ -271,7 +280,14 @@ class SearchViewModelTest {
 
             viewModel.state.test {
                 val state = awaitItem()
-                assertThat(state).isEqualTo(SearchState())
+                assertThat(state.query).isEmpty()
+                assertThat(state.isSearchActive).isFalse()
+                assertThat(state.songs).isEmpty()
+                assertThat(state.hasMorePages).isFalse()
+                assertThat(state.isLoading).isFalse()
+                assertThat(state.isLoadingMore).isFalse()
+                assertThat(state.isEmptyState).isFalse()
+                assertThat(state.error).isEqualTo(null)
             }
         }
 
@@ -544,7 +560,14 @@ class SearchViewModelTest {
 
             viewModel.state.test {
                 val state = awaitItem()
-                assertThat(state).isEqualTo(SearchState())
+                assertThat(state.query).isEmpty()
+                assertThat(state.isSearchActive).isFalse()
+                assertThat(state.songs).isEmpty()
+                assertThat(state.hasMorePages).isFalse()
+                assertThat(state.isLoading).isFalse()
+                assertThat(state.isLoadingMore).isFalse()
+                assertThat(state.isEmptyState).isFalse()
+                assertThat(state.error).isEqualTo(null)
             }
         }
 
