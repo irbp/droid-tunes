@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -48,10 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import dev.italopaulino.droidtunes.R
+import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
 import dev.italopaulino.droidtunes.core.domain.model.Album
 import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.model.Song
@@ -201,14 +198,9 @@ private fun AlbumTopBar(
                 },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AsyncImage(
-                    model = ImageRequest
-                        .Builder(LocalContext.current)
-                        .data(album?.artworkUrlSmall)
-                        .crossfade(true)
-                        .build(),
+                AlbumArtwork(
+                    imageUrl = album?.artworkUrlSmall,
                     contentDescription = stringResource(R.string.common_cd_album_art),
-                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(36.dp)
                         .clip(MaterialTheme.shapes.small),
@@ -297,14 +289,9 @@ private fun AlbumHeader(
             .padding(top = 16.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AsyncImage(
-            model = ImageRequest
-                .Builder(LocalContext.current)
-                .data(album.artworkUrlLarge)
-                .crossfade(true)
-                .build(),
+        AlbumArtwork(
+            imageUrl = album.artworkUrlLarge,
             contentDescription = stringResource(R.string.common_cd_album_art),
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(120.dp)
                 .clip(MaterialTheme.shapes.large),
@@ -345,14 +332,9 @@ private fun AlbumSongItem(
             .padding(vertical = 8.dp, horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = ImageRequest
-                .Builder(LocalContext.current)
-                .data(song.artworkUrlSmall)
-                .crossfade(true)
-                .build(),
+        AlbumArtwork(
+            imageUrl = song.artworkUrlSmall,
             contentDescription = stringResource(R.string.common_cd_album_art),
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(44.dp)
                 .clip(MaterialTheme.shapes.medium),

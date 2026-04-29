@@ -36,18 +36,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import dev.italopaulino.droidtunes.R
+import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
 import dev.italopaulino.droidtunes.core.domain.model.Album
 import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.model.Song
@@ -185,14 +181,9 @@ private fun PlayerContent(
     ) {
         Spacer(modifier = Modifier.height(72.dp))
 
-        AsyncImage(
-            model = ImageRequest
-                .Builder(LocalContext.current)
-                .data(song.artworkUrlLarge)
-                .crossfade(true)
-                .build(),
+        AlbumArtwork(
+            imageUrl = song.artworkUrlLarge,
             contentDescription = stringResource(R.string.player_cd_artwork),
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(264.dp)
                 .clip(RoundedCornerShape(20.dp)),

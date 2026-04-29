@@ -20,15 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import dev.italopaulino.droidtunes.R
+import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
 import dev.italopaulino.droidtunes.core.domain.model.Song
 
 @Composable
@@ -45,14 +41,9 @@ fun SongItem(
             .padding(top = 8.dp, bottom = 8.dp, start = 24.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = ImageRequest
-                .Builder(LocalContext.current)
-                .data(song.artworkUrlSmall)
-                .crossfade(true)
-                .build(),
+        AlbumArtwork(
+            imageUrl = song.artworkUrlSmall,
             contentDescription = stringResource(R.string.common_cd_album_art),
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(52.dp)
                 .clip(MaterialTheme.shapes.medium),
