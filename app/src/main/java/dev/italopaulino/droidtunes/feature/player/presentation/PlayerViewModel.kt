@@ -83,6 +83,8 @@ class PlayerViewModel(
                         durationMs = playerState.durationMs,
                         currentSongIndex = playerState.currentSongIndex,
                         isRepeatEnabled = playerState.isRepeatEnabled,
+                        hasPrevious = playerState.hasPrevious,
+                        hasNext = playerState.hasNext,
                         error = playerState.errorMessage?.let { message ->
                             dev.italopaulino.droidtunes.core.presentation.UiText
                                 .DynamicString(message)

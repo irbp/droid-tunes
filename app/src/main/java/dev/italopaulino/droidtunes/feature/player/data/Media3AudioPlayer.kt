@@ -124,8 +124,8 @@ class Media3AudioPlayer(
         stopPositionUpdates()
         positionUpdateJob = coroutineScope.launch {
             while (true) {
-                delay(POSITION_UPDATE_INTERVAL_MS)
                 mediaController?.let { syncPositionAndDuration(it) }
+                delay(POSITION_UPDATE_INTERVAL_MS)
             }
         }
     }

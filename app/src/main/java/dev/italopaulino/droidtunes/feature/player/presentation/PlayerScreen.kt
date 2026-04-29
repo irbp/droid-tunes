@@ -34,6 +34,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -247,10 +251,21 @@ private fun PlayerContent(
         val duration = state.durationMs
         val position = state.currentPositionMs.coerceIn(0L, duration)
 
+        var isDragging by remember { mutableStateOf(false) }
+        var dragPosition by remember { mutableFloatStateOf(0f) }
+
+        val sliderValue = if (isDragging) dragPosition else position.toFloat()
+        val displayPosition = if (isDragging) dragPosition.toLong() else position
+
         Slider(
-            value = position.toFloat(),
+            value = sliderValue,
             onValueChange = { value ->
-                onAction(PlayerAction.OnSeek(value.toLong()))
+                isDragging = true
+                dragPosition = value
+            },
+            onValueChangeFinished = {
+                onAction(PlayerAction.OnSeek(dragPosition.toLong()))
+                isDragging = false
             },
             valueRange = 0f..duration.toFloat(),
             modifier = Modifier.fillMaxWidth(),
@@ -261,12 +276,12 @@ private fun PlayerContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = position.formatDuration(),
+                text = displayPosition.formatDuration(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                text = "-${(duration - position).formatDuration()}",
+                text = "-${(duration - displayPosition).formatDuration()}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -414,6 +429,8 @@ private fun PlayerPreview() {
                 isPlaying = true,
                 currentPositionMs = 86000L,
                 isLoading = false,
+                hasNext = false,
+                hasPrevious = false,
             ),
             onAction = {},
             onNavigateBack = {},

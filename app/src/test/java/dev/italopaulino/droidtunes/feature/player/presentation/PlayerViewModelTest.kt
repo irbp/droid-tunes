@@ -290,6 +290,8 @@ class PlayerViewModelTest {
                     currentSongIndex = 1,
                     isRepeatEnabled = true,
                     isLoading = false,
+                    hasNext = true,
+                    hasPrevious = true,
                 ),
             )
             runCurrent()
@@ -301,6 +303,35 @@ class PlayerViewModelTest {
             assertThat(state.durationMs).isEqualTo(25000L)
             assertThat(state.currentSongIndex).isEqualTo(1)
             assertThat(state.isRepeatEnabled).isTrue()
+            assertThat(state.hasNext).isTrue()
+            assertThat(state.hasPrevious).isTrue()
+        }
+
+    @Test
+    fun `hasNext and hasPrevious come from audio player state not album`() =
+        testWithViewModel { viewModel ->
+            // Given
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(3),
+            )
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            // When - player says no next/previous even though album has more songs
+            fakeAudioPlayer.emitState(
+                AudioPlayerState(
+                    currentSongIndex = 1,
+                    hasNext = false,
+                    hasPrevious = false,
+                ),
+            )
+            runCurrent()
+
+            // Then
+            val state = viewModel.state.value
+            assertThat(state.hasNext).isFalse()
+            assertThat(state.hasPrevious).isFalse()
         }
 
     // endregion

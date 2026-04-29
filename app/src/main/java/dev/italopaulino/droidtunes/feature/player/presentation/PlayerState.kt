@@ -15,13 +15,9 @@ data class PlayerState(
     val isEmptyState: Boolean = false,
     val isMoreOptionsVisible: Boolean = false,
     val error: UiText? = null,
+    val hasPrevious: Boolean = false,
+    val hasNext: Boolean = false,
 ) {
     val currentSong: Song?
         get() = albumWithSongs?.songs?.getOrNull(currentSongIndex)
-
-    val hasPrevious: Boolean
-        get() = currentSongIndex > 0
-
-    val hasNext: Boolean
-        get() = albumWithSongs != null && currentSongIndex < albumWithSongs.songs.size - 1
 }
