@@ -12,4 +12,8 @@ sealed interface PlayerAction {
     ) : PlayerAction
 
     data object OnRepeatToggle : PlayerAction
+
+    data object OnMoreOptionsClick : PlayerAction
+
+    data object OnDismissBottomSheet : PlayerAction
 }

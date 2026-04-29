@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
+import dev.italopaulino.droidtunes.core.designsystem.component.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.core.domain.model.Album
 import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.model.Song
@@ -54,6 +56,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun PlayerRoot(
     onNavigateBack: () -> Unit,
+    onNavigateToAlbum: (Long) -> Unit,
     viewModel: PlayerViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -62,6 +65,7 @@ fun PlayerRoot(
         state = state,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
+        onNavigateToAlbum = onNavigateToAlbum,
     )
 }
 
@@ -71,6 +75,7 @@ fun PlayerScreen(
     state: PlayerState,
     onAction: (PlayerAction) -> Unit,
     onNavigateBack: () -> Unit,
+    onNavigateToAlbum: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -92,6 +97,17 @@ fun PlayerScreen(
                             contentDescription = stringResource(R.string.common_cd_back_button),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
+                    }
+                },
+                actions = {
+                    if (state.currentSong != null) {
+                        IconButton(onClick = { onAction(PlayerAction.OnMoreOptionsClick) }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.player_cd_more_options),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
                     }
                 },
                 colors = topAppBarColors(
@@ -131,6 +147,19 @@ fun PlayerScreen(
                     }
                 }
             }
+        }
+    }
+
+    state.currentSong?.let { song ->
+        if (state.isMoreOptionsVisible) {
+            MoreOptionsBottomSheet(
+                song = song,
+                onDismiss = { onAction(PlayerAction.OnDismissBottomSheet) },
+                onViewAlbumClick = {
+                    onAction(PlayerAction.OnDismissBottomSheet)
+                    onNavigateToAlbum(song.collectionId)
+                },
+            )
         }
     }
 }
@@ -388,6 +417,7 @@ private fun PlayerPreview() {
             ),
             onAction = {},
             onNavigateBack = {},
+            onNavigateToAlbum = {},
         )
     }
 }

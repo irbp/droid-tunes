@@ -29,6 +29,7 @@
     <string name="player_cd_repeat">Repeat</string>
     <string name="player_cd_repeat_enabled">Repeat enabled</string>
     <string name="player_cd_artwork">Album art</string>
+    <string name="player_cd_more_options">More options</string>
 
     <!-- Errors -->
     <string name="error_unknown">Something went wrong</string>

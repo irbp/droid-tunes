@@ -13,6 +13,7 @@ data class PlayerState(
     val isRepeatEnabled: Boolean = false,
     val isLoading: Boolean = true,
     val isEmptyState: Boolean = false,
+    val isMoreOptionsVisible: Boolean = false,
     val error: UiText? = null,
 ) {
     val currentSong: Song?

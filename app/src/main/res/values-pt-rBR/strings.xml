@@ -27,6 +27,7 @@
     <string name="player_cd_repeat">Repetir</string>
     <string name="player_cd_repeat_enabled">Repetir ativado</string>
     <string name="player_cd_artwork">Capa do álbum</string>
+    <string name="player_cd_more_options">Mais opções</string>
 
     <!-- Errors -->
     <string name="error_unknown">Algo deu errado</string>

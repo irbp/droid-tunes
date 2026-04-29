@@ -100,6 +100,12 @@ class PlayerViewModel(
             PlayerAction.OnPreviousClick -> audioPlayer.skipToPrevious()
             is PlayerAction.OnSeek -> audioPlayer.seekTo(action.positionMs)
             PlayerAction.OnRepeatToggle -> audioPlayer.toggleRepeatMode()
+            PlayerAction.OnMoreOptionsClick -> {
+                _state.update { it.copy(isMoreOptionsVisible = true) }
+            }
+            PlayerAction.OnDismissBottomSheet -> {
+                _state.update { it.copy(isMoreOptionsVisible = false) }
+            }
         }
     }
 

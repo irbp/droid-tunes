@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.feature.search.presentation.components
+package dev.italopaulino.droidtunes.core.designsystem.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

@@ -540,4 +540,32 @@ class PlayerViewModelTest {
         }
 
     // endregion
+
+    // region More Options Bottom Sheet
+
+    @Test
+    fun `more options click shows bottom sheet`() =
+        testWithViewModel { viewModel ->
+            // When
+            viewModel.onAction(PlayerAction.OnMoreOptionsClick)
+
+            // Then
+            assertThat(viewModel.state.value.isMoreOptionsVisible).isTrue()
+        }
+
+    @Test
+    fun `dismiss bottom sheet hides it`() =
+        testWithViewModel { viewModel ->
+            // Given
+            viewModel.onAction(PlayerAction.OnMoreOptionsClick)
+            assertThat(viewModel.state.value.isMoreOptionsVisible).isTrue()
+
+            // When
+            viewModel.onAction(PlayerAction.OnDismissBottomSheet)
+
+            // Then
+            assertThat(viewModel.state.value.isMoreOptionsVisible).isFalse()
+        }
+
+    // endregion
 }
