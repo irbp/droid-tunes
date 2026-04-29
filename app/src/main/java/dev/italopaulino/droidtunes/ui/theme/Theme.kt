@@ -1,7 +1,6 @@
 package dev.italopaulino.droidtunes.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -24,10 +23,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun DroidTunesTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun DroidTunesTheme(content: @Composable () -> Unit) {
     val colorScheme = DarkColorScheme
 
     val view = LocalView.current
@@ -35,8 +31,8 @@ fun DroidTunesTheme(
         SideEffect {
             val window = (view.context as Activity).window
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
             }
         }
     }
