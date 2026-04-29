@@ -32,6 +32,12 @@ class FakeAudioPlayer : AudioPlayer {
         playlist: List<Song>,
         startIndex: Int,
     ) {
+        if (preparedPlaylist == playlist && preparedStartIndex == startIndex) {
+            if (!_state.value.isPlaying) {
+                _state.update { it.copy(isPlaying = true) }
+            }
+            return
+        }
         preparedPlaylist = playlist
         preparedStartIndex = startIndex
         _state.value = AudioPlayerState(currentSongIndex = startIndex)

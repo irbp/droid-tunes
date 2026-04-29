@@ -57,9 +57,29 @@ class Media3AudioPlayer(
     ) {
         val controller = mediaController ?: return
         val mediaItems = playlist.map { it.toMediaItem() }
+
+        if (isSamePlaylist(controller, mediaItems) && controller.currentMediaItemIndex == startIndex) {
+            if (!controller.isPlaying) {
+                controller.play()
+            }
+            return
+        }
+
         controller.setMediaItems(mediaItems, startIndex, 0L)
         controller.prepare()
         controller.play()
+    }
+
+    private fun isSamePlaylist(
+        player: androidx.media3.common.Player,
+        mediaItems: List<androidx.media3.common.MediaItem>,
+    ): Boolean {
+        if (player.mediaItemCount != mediaItems.size) {
+            return false
+        }
+        return mediaItems.indices.all { index ->
+            player.getMediaItemAt(index).mediaId == mediaItems[index].mediaId
+        }
     }
 
     override fun play() {
