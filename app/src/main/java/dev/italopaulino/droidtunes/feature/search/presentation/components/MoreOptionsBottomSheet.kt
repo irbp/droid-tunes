@@ -77,7 +77,7 @@ fun MoreOptionsBottomSheet(
             ListItem(
                 headlineContent = {
                     Text(
-                        text = stringResource(R.string.view_album),
+                        text = stringResource(R.string.search_view_album),
                         color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -85,7 +85,7 @@ fun MoreOptionsBottomSheet(
                 leadingContent = {
                     Icon(
                         imageVector = Icons.Default.Album,
-                        contentDescription = stringResource(R.string.cd_view_album),
+                        contentDescription = stringResource(R.string.search_cd_view_album),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 },

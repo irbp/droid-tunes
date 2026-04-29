@@ -51,7 +51,7 @@ fun SongItem(
                 .data(song.artworkUrlSmall)
                 .crossfade(true)
                 .build(),
-            contentDescription = stringResource(R.string.cd_album_art),
+            contentDescription = stringResource(R.string.common_cd_album_art),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(52.dp)
@@ -84,7 +84,7 @@ fun SongItem(
         IconButton(onClick = onMoreOptionsClick) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = stringResource(R.string.cd_more_options),
+                contentDescription = stringResource(R.string.search_cd_more_options),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

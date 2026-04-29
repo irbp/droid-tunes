@@ -93,7 +93,7 @@ fun PlayerScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back_button),
+                            contentDescription = stringResource(R.string.common_cd_back_button),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
@@ -152,7 +152,7 @@ private fun PlayerEmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = stringResource(R.string.empty_album),
+            text = stringResource(R.string.album_empty_songs),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
@@ -161,7 +161,7 @@ private fun PlayerEmptyState(
         IconButton(onClick = onNavigateBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.cd_back_button),
+                contentDescription = stringResource(R.string.common_cd_back_button),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -191,7 +191,7 @@ private fun PlayerContent(
                 .data(song.artworkUrlLarge)
                 .crossfade(true)
                 .build(),
-            contentDescription = stringResource(R.string.cd_player_artwork),
+            contentDescription = stringResource(R.string.player_cd_artwork),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(264.dp)
@@ -287,9 +287,9 @@ private fun PlayerControls(
                     },
                     contentDescription = stringResource(
                         if (state.isPlaying) {
-                            R.string.cd_pause
+                            R.string.player_cd_pause
                         } else {
-                            R.string.cd_play
+                            R.string.player_cd_play
                         },
                     ),
                     modifier = Modifier.size(36.dp),
@@ -304,7 +304,7 @@ private fun PlayerControls(
             ) {
                 Icon(
                     imageVector = Icons.Filled.SkipPrevious,
-                    contentDescription = stringResource(R.string.cd_previous),
+                    contentDescription = stringResource(R.string.player_cd_previous),
                     tint = if (state.hasPrevious) {
                         MaterialTheme.colorScheme.onBackground
                     } else {
@@ -322,7 +322,7 @@ private fun PlayerControls(
             ) {
                 Icon(
                     imageVector = Icons.Filled.SkipNext,
-                    contentDescription = stringResource(R.string.cd_next),
+                    contentDescription = stringResource(R.string.player_cd_next),
                     tint = if (state.hasNext) {
                         MaterialTheme.colorScheme.onBackground
                     } else {
@@ -342,9 +342,9 @@ private fun PlayerControls(
                 },
                 contentDescription = stringResource(
                     if (state.isRepeatEnabled) {
-                        R.string.cd_repeat_enabled
+                        R.string.player_cd_repeat_enabled
                     } else {
-                        R.string.cd_repeat
+                        R.string.player_cd_repeat
                     },
                 ),
                 tint = if (state.isRepeatEnabled) {

@@ -163,7 +163,7 @@ fun AlbumScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = stringResource(R.string.empty_album),
+                            text = stringResource(R.string.album_empty_songs),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyLarge,
                         )
@@ -207,7 +207,7 @@ private fun AlbumTopBar(
                         .data(album?.artworkUrlSmall)
                         .crossfade(true)
                         .build(),
-                    contentDescription = stringResource(R.string.cd_album_art),
+                    contentDescription = stringResource(R.string.common_cd_album_art),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(36.dp)
@@ -236,7 +236,7 @@ private fun AlbumTopBar(
             IconButton(onClick = onNavigateBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_back_button),
+                    contentDescription = stringResource(R.string.common_cd_back_button),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
@@ -303,7 +303,7 @@ private fun AlbumHeader(
                 .data(album.artworkUrlLarge)
                 .crossfade(true)
                 .build(),
-            contentDescription = stringResource(R.string.cd_album_art),
+            contentDescription = stringResource(R.string.common_cd_album_art),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(120.dp)
@@ -351,7 +351,7 @@ private fun AlbumSongItem(
                 .data(song.artworkUrlSmall)
                 .crossfade(true)
                 .build(),
-            contentDescription = stringResource(R.string.cd_album_art),
+            contentDescription = stringResource(R.string.common_cd_album_art),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(44.dp)

@@ -219,7 +219,7 @@ private fun SearchToolbar(
     TopAppBar(
         title = {
             Text(
-                text = stringResource(R.string.songs_title),
+                text = stringResource(R.string.search_title),
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.headlineSmall,
             )
@@ -233,7 +233,7 @@ private fun SearchToolbar(
                 IconButton(onClick = onSearchIconClick) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = stringResource(R.string.cd_search_icon),
+                        contentDescription = stringResource(R.string.search_cd_search_icon),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
@@ -311,7 +311,7 @@ private fun SearchInputField(
             ) {
                 Icon(
                     imageVector = Icons.Default.Clear,
-                    contentDescription = stringResource(R.string.cd_clear_search),
+                    contentDescription = stringResource(R.string.search_cd_clear_search),
                     modifier = Modifier.size(24.dp),
                 )
             }
@@ -342,7 +342,7 @@ private fun SearchContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.empty_search_results),
+                    text = stringResource(R.string.search_empty_results),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -375,7 +375,7 @@ private fun EmptyRecentlyPlayedPlaceholder(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.empty_recently_played),
+            text = stringResource(R.string.search_empty_recently_played),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
         )
