@@ -14,7 +14,9 @@ import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
+import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayerState
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
+import dev.italopaulino.droidtunes.feature.player.testing.fakes.FakeAudioPlayer
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
 import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +25,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -35,6 +36,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerViewModelTest {
     private lateinit var testDispatcher: TestDispatcher
+    private lateinit var fakeAudioPlayer: FakeAudioPlayer
     private lateinit var fakeRepository: FakeAlbumRepository
     private lateinit var fakeSongRepository: FakeSongRepository
     private lateinit var markSongAsPlayedUseCase: MarkSongAsPlayedUseCase
@@ -44,6 +46,7 @@ class PlayerViewModelTest {
     fun setUp() {
         testDispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(testDispatcher)
+        fakeAudioPlayer = FakeAudioPlayer()
         fakeRepository = FakeAlbumRepository()
         fakeSongRepository = FakeSongRepository()
         markSongAsPlayedUseCase = MarkSongAsPlayedUseCase(fakeSongRepository)
@@ -88,6 +91,7 @@ class PlayerViewModelTest {
         crossinline block: suspend TestScope.(PlayerViewModel) -> Unit,
     ) = runTest(testDispatcher) {
         val viewModel = PlayerViewModel(
+            audioPlayer = fakeAudioPlayer,
             getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
             markSongAsPlayedUseCase = markSongAsPlayedUseCase,
             savedStateHandle = createSavedStateHandle(
@@ -106,12 +110,10 @@ class PlayerViewModelTest {
 
     @Test
     fun `initial state has isLoading true`() =
-        testWithViewModel {
-            it.state.test {
-                val state = awaitItem()
-                assertThat(state.isLoading).isTrue()
-                assertThat(state.albumWithSongs).isNull()
-            }
+        testWithViewModel { viewModel ->
+            val state = viewModel.state.value
+            assertThat(state.isLoading).isTrue()
+            assertThat(state.albumWithSongs).isNull()
         }
 
     // endregion
@@ -122,6 +124,7 @@ class PlayerViewModelTest {
     fun `song without album loads as single item playlist`() =
         runTest(testDispatcher) {
             val viewModel = PlayerViewModel(
+                audioPlayer = fakeAudioPlayer,
                 getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
                 markSongAsPlayedUseCase = markSongAsPlayedUseCase,
                 savedStateHandle = createSavedStateHandle(collectionId = 99L, trackId = 5L),
@@ -152,10 +155,10 @@ class PlayerViewModelTest {
                 assertThat(updatedState.isEmptyState).isFalse()
                 assertThat(updatedState.currentSong?.trackId).isEqualTo(5L)
                 assertThat(updatedState.currentSong?.trackName).isEqualTo("Standalone Song")
-                assertThat(updatedState.isPlaying).isTrue()
-                assertThat(updatedState.hasNext).isFalse()
-                assertThat(updatedState.hasPrevious).isFalse()
             }
+
+            assertThat(fakeAudioPlayer.preparedPlaylist).isEqualTo(listOf(song))
+            assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(0)
 
             viewModel.viewModelScope.cancel()
         }
@@ -164,6 +167,7 @@ class PlayerViewModelTest {
     fun `null song without album shows empty state`() =
         runTest(testDispatcher) {
             val viewModel = PlayerViewModel(
+                audioPlayer = fakeAudioPlayer,
                 getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
                 markSongAsPlayedUseCase = markSongAsPlayedUseCase,
                 savedStateHandle = createSavedStateHandle(collectionId = 99L, trackId = 5L),
@@ -190,7 +194,7 @@ class PlayerViewModelTest {
     // region Album Loading
 
     @Test
-    fun `album loaded with correct song index`() =
+    fun `album loaded prepares audio player with correct index`() =
         testWithViewModel(trackId = 2L) { viewModel ->
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
@@ -206,9 +210,13 @@ class PlayerViewModelTest {
 
                 val updatedState = awaitItem()
                 assertThat(updatedState.isLoading).isFalse()
-                assertThat(updatedState.currentSongIndex).isEqualTo(1)
-                assertThat(updatedState.isPlaying).isTrue()
+
+                val playerState = awaitItem()
+                assertThat(playerState.currentSongIndex).isEqualTo(1)
             }
+
+            assertThat(fakeAudioPlayer.preparedPlaylist).isEqualTo(album.songs)
+            assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(1)
         }
 
     @Test
@@ -225,9 +233,10 @@ class PlayerViewModelTest {
                 runCurrent()
 
                 val state = awaitItem()
-                assertThat(state.currentSongIndex).isEqualTo(0)
-                assertThat(state.isPlaying).isTrue()
+                assertThat(state.isLoading).isFalse()
             }
+
+            assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(0)
         }
 
     @Test
@@ -267,159 +276,62 @@ class PlayerViewModelTest {
 
     // endregion
 
+    // region AudioPlayer State Mapping
+
+    @Test
+    fun `audio player state is reflected in view model state`() =
+        testWithViewModel { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(2),
+            )
+
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            fakeAudioPlayer.emitState(
+                AudioPlayerState(
+                    isPlaying = true,
+                    currentPositionMs = 3000L,
+                    durationMs = 25000L,
+                    currentSongIndex = 1,
+                    isRepeatEnabled = true,
+                    isLoading = false,
+                ),
+            )
+            runCurrent()
+
+            val state = viewModel.state.value
+            assertThat(state.isPlaying).isTrue()
+            assertThat(state.currentPositionMs).isEqualTo(3000L)
+            assertThat(state.durationMs).isEqualTo(25000L)
+            assertThat(state.currentSongIndex).isEqualTo(1)
+            assertThat(state.isRepeatEnabled).isTrue()
+        }
+
+    // endregion
+
     // region Play / Pause
 
     @Test
-    fun `play pause toggles isPlaying`() =
+    fun `play pause click delegates to audio player`() =
         testWithViewModel { viewModel ->
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
 
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
+            fakeRepository.emitAlbum(album)
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnPlayPauseClick)
-                val pausedState = awaitItem()
-                assertThat(pausedState.isPlaying).isFalse()
+            fakeAudioPlayer.emitState(AudioPlayerState(isPlaying = true))
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnPlayPauseClick)
-                val playingState = awaitItem()
-                assertThat(playingState.isPlaying).isTrue()
-            }
-        }
+            viewModel.onAction(PlayerAction.OnPlayPauseClick)
+            assertThat(fakeAudioPlayer.state.value.isPlaying).isFalse()
 
-    // endregion
-
-    // region Timer
-
-    @Test
-    fun `timer advances currentPosition after one second`() =
-        testWithViewModel { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                val contentState = awaitItem()
-                assertThat(contentState.currentPositionMs).isEqualTo(0L)
-
-                advanceTimeBy(1000)
-                val advancedState = awaitItem()
-                assertThat(advancedState.currentPositionMs).isEqualTo(1000L)
-            }
-        }
-
-    @Test
-    fun `timer does not advance when paused`() =
-        testWithViewModel { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnPlayPauseClick)
-                awaitItem() // paused
-
-                advanceTimeBy(1000)
-                expectNoEvents()
-            }
-        }
-
-    // endregion
-
-    // region Track End
-
-    @Test
-    fun `track end advances to next song`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnSeek(5000L))
-                awaitItem() // seeked to end
-
-                advanceTimeBy(1000)
-                val nextSongState = awaitItem()
-                assertThat(nextSongState.currentSongIndex).isEqualTo(1)
-                assertThat(nextSongState.currentPositionMs).isEqualTo(0L)
-                assertThat(nextSongState.isPlaying).isTrue()
-            }
-        }
-
-    @Test
-    fun `track end with repeat one restarts same song`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnRepeatToggle)
-                awaitItem() // repeat enabled
-
-                viewModel.onAction(PlayerAction.OnSeek(5000L))
-                awaitItem() // seeked to end
-
-                advanceTimeBy(1000)
-                val restartedState = awaitItem()
-                assertThat(restartedState.currentSongIndex).isEqualTo(0)
-                assertThat(restartedState.currentPositionMs).isEqualTo(0L)
-                assertThat(restartedState.isPlaying).isTrue()
-            }
-        }
-
-    @Test
-    fun `track end on last song goes back to first and pauses`() =
-        testWithViewModel(trackId = 2L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnSeek(5000L))
-                awaitItem() // seeked to end
-
-                advanceTimeBy(1000)
-                val finalState = awaitItem()
-                assertThat(finalState.currentSongIndex).isEqualTo(0)
-                assertThat(finalState.currentPositionMs).isEqualTo(0L)
-                assertThat(finalState.isPlaying).isFalse()
-            }
+            viewModel.onAction(PlayerAction.OnPlayPauseClick)
+            assertThat(fakeAudioPlayer.state.value.isPlaying).isTrue()
         }
 
     // endregion
@@ -427,140 +339,39 @@ class PlayerViewModelTest {
     // region Next / Previous
 
     @Test
-    fun `next click advances song and resets position`() =
+    fun `next click delegates to audio player`() =
         testWithViewModel(trackId = 1L) { viewModel ->
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
 
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
+            fakeRepository.emitAlbum(album)
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnSeek(2000L))
-                awaitItem() // seeked
+            fakeAudioPlayer.emitState(AudioPlayerState(currentSongIndex = 0))
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnNextClick)
-                val nextState = awaitItem()
-                assertThat(nextState.currentSongIndex).isEqualTo(1)
-                assertThat(nextState.currentPositionMs).isEqualTo(0L)
-            }
+            viewModel.onAction(PlayerAction.OnNextClick)
+            assertThat(fakeAudioPlayer.state.value.currentSongIndex).isEqualTo(1)
         }
 
     @Test
-    fun `next click on last song does nothing`() =
+    fun `previous click delegates to audio player`() =
         testWithViewModel(trackId = 2L) { viewModel ->
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
 
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
+            fakeRepository.emitAlbum(album)
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnNextClick)
-                expectNoEvents()
-            }
-        }
+            fakeAudioPlayer.emitState(AudioPlayerState(currentSongIndex = 1))
+            runCurrent()
 
-    @Test
-    fun `previous click goes back and resets position`() =
-        testWithViewModel(trackId = 2L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnPreviousClick)
-                val prevState = awaitItem()
-                assertThat(prevState.currentSongIndex).isEqualTo(0)
-                assertThat(prevState.currentPositionMs).isEqualTo(0L)
-            }
-        }
-
-    @Test
-    fun `previous click on first song does nothing`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnPreviousClick)
-                expectNoEvents()
-            }
-        }
-
-    @Test
-    fun `next click when paused does not restart timer`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnPlayPauseClick)
-                awaitItem() // paused
-
-                viewModel.onAction(PlayerAction.OnNextClick)
-                val nextState = awaitItem()
-                assertThat(nextState.currentSongIndex).isEqualTo(1)
-                assertThat(nextState.isPlaying).isFalse()
-
-                advanceTimeBy(1000)
-                expectNoEvents()
-            }
-        }
-
-    @Test
-    fun `previous click when paused does not restart timer`() =
-        testWithViewModel(trackId = 2L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnPlayPauseClick)
-                awaitItem() // paused
-
-                viewModel.onAction(PlayerAction.OnPreviousClick)
-                val prevState = awaitItem()
-                assertThat(prevState.currentSongIndex).isEqualTo(0)
-                assertThat(prevState.isPlaying).isFalse()
-
-                advanceTimeBy(1000)
-                expectNoEvents()
-            }
+            viewModel.onAction(PlayerAction.OnPreviousClick)
+            assertThat(fakeAudioPlayer.state.value.currentSongIndex).isEqualTo(0)
         }
 
     // endregion
@@ -568,66 +379,18 @@ class PlayerViewModelTest {
     // region Seek
 
     @Test
-    fun `seek updates currentPosition within bounds`() =
+    fun `seek delegates to audio player`() =
         testWithViewModel { viewModel ->
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
 
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
+            fakeRepository.emitAlbum(album)
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnSeek(2000L))
-                val seekedState = awaitItem()
-                assertThat(seekedState.currentPositionMs).isEqualTo(2000L)
-            }
-        }
-
-    @Test
-    fun `seek beyond duration is coerced to duration`() =
-        testWithViewModel { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnSeek(10000L))
-                val seekedState = awaitItem()
-                assertThat(seekedState.currentPositionMs).isEqualTo(5000L)
-            }
-        }
-
-    @Test
-    fun `seek below zero is coerced to zero`() =
-        testWithViewModel { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                viewModel.onAction(PlayerAction.OnSeek(2000L))
-                awaitItem() // seeked to 2000
-
-                viewModel.onAction(PlayerAction.OnSeek(-1000L))
-                val seekedState = awaitItem()
-                assertThat(seekedState.currentPositionMs).isEqualTo(0L)
-            }
+            viewModel.onAction(PlayerAction.OnSeek(2000L))
+            assertThat(fakeAudioPlayer.state.value.currentPositionMs).isEqualTo(2000L)
         }
 
     // endregion
@@ -635,27 +398,99 @@ class PlayerViewModelTest {
     // region Repeat
 
     @Test
-    fun `repeat toggle alternates isRepeatEnabled`() =
+    fun `repeat toggle delegates to audio player`() =
         testWithViewModel { viewModel ->
             val album = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(1),
             )
 
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
+            fakeRepository.emitAlbum(album)
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnRepeatToggle)
-                val enabledState = awaitItem()
-                assertThat(enabledState.isRepeatEnabled).isTrue()
+            fakeAudioPlayer.emitState(AudioPlayerState(isRepeatEnabled = false))
+            runCurrent()
 
-                viewModel.onAction(PlayerAction.OnRepeatToggle)
-                val disabledState = awaitItem()
-                assertThat(disabledState.isRepeatEnabled).isFalse()
-            }
+            viewModel.onAction(PlayerAction.OnRepeatToggle)
+            assertThat(fakeAudioPlayer.state.value.isRepeatEnabled).isTrue()
+
+            viewModel.onAction(PlayerAction.OnRepeatToggle)
+            assertThat(fakeAudioPlayer.state.value.isRepeatEnabled).isFalse()
+        }
+
+    // endregion
+
+    // region Mark as Played
+
+    @Test
+    fun `init marks initial track as played`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(1),
+            )
+
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            assertThat(fakeSongRepository.markedTrackIds).contains(1L)
+        }
+
+    @Test
+    fun `audio player song index change marks new track as played`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(2),
+            )
+
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            fakeSongRepository.markedTrackIds.clear()
+            fakeAudioPlayer.emitState(AudioPlayerState(currentSongIndex = 1))
+            runCurrent()
+
+            assertThat(fakeSongRepository.markedTrackIds).contains(2L)
+        }
+
+    @Test
+    fun `same song index does not mark again`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
+            val album = anAlbumWithSongs(
+                album = anAlbum(collectionId = 1L),
+                songs = songs(1),
+            )
+
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            fakeSongRepository.markedTrackIds.clear()
+            fakeAudioPlayer.emitState(AudioPlayerState(currentPositionMs = 1000L))
+            runCurrent()
+
+            assertThat(fakeSongRepository.markedTrackIds).isEmpty()
+        }
+
+    // endregion
+
+    // region Lifecycle
+
+    @Test
+    fun `onCleared releases audio player`() =
+        runTest(testDispatcher) {
+            val viewModel = PlayerViewModel(
+                audioPlayer = fakeAudioPlayer,
+                getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
+                markSongAsPlayedUseCase = markSongAsPlayedUseCase,
+                savedStateHandle = createSavedStateHandle(),
+            )
+            val store = androidx.lifecycle.ViewModelStore()
+            store.put("vm", viewModel)
+
+            assertThat(fakeAudioPlayer.wasReleased).isFalse()
+            store.clear()
+            assertThat(fakeAudioPlayer.wasReleased).isTrue()
         }
 
     // endregion
@@ -688,176 +523,25 @@ class PlayerViewModelTest {
         }
 
     @Test
-    fun `flow update recalculates song index when trackId moves position`() =
-        testWithViewModel(trackId = 2L) { viewModel ->
-            val initialAlbum = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-            val updatedSongs = listOf(
-                songs(2)[1], // trackId=2 agora na posição 0
-                songs(2)[0], // trackId=1 agora na posição 1
-            )
-            val updatedAlbum = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = updatedSongs,
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(initialAlbum)
-                runCurrent()
-                val initialState = awaitItem()
-                assertThat(initialState.currentSongIndex).isEqualTo(1)
-
-                fakeRepository.emitAlbum(updatedAlbum)
-                val updatedState = awaitItem()
-                assertThat(updatedState.currentSongIndex).isEqualTo(0)
-            }
-        }
-
-    @Test
-    fun `flow update falls back to index zero when trackId is missing`() =
-        testWithViewModel(trackId = 2L) { viewModel ->
+    fun `album flow update does not re prepare audio player`() =
+        testWithViewModel(trackId = 1L) { viewModel ->
             val initialAlbum = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
                 songs = songs(2),
             )
             val updatedAlbum = anAlbumWithSongs(
                 album = anAlbum(collectionId = 1L),
-                songs = listOf(songs(2)[0]), // só trackId=1
+                songs = songs(3),
             )
 
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(initialAlbum)
-                runCurrent()
-                val initialState = awaitItem()
-                assertThat(initialState.currentSongIndex).isEqualTo(1)
+            fakeRepository.emitAlbum(initialAlbum)
+            runCurrent()
 
-                fakeRepository.emitAlbum(updatedAlbum)
-                val updatedState = awaitItem()
-                assertThat(updatedState.currentSongIndex).isEqualTo(0)
-            }
-        }
+            fakeRepository.emitAlbum(updatedAlbum)
+            runCurrent()
 
-    // endregion
-
-    // region Mark as Played
-
-    @Test
-    fun `init marks initial track as played`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                assertThat(fakeSongRepository.markedTrackIds).contains(1L)
-            }
-        }
-
-    @Test
-    fun `next click marks new track as played`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                fakeSongRepository.markedTrackIds.clear()
-                viewModel.onAction(PlayerAction.OnNextClick)
-                awaitItem() // next
-
-                assertThat(fakeSongRepository.markedTrackIds).contains(2L)
-            }
-        }
-
-    @Test
-    fun `previous click marks new track as played`() =
-        testWithViewModel(trackId = 2L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                fakeSongRepository.markedTrackIds.clear()
-                viewModel.onAction(PlayerAction.OnPreviousClick)
-                awaitItem() // previous
-
-                assertThat(fakeSongRepository.markedTrackIds).contains(1L)
-            }
-        }
-
-    @Test
-    fun `track end advances and marks new track as played`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                fakeSongRepository.markedTrackIds.clear()
-                viewModel.onAction(PlayerAction.OnSeek(5000L))
-                awaitItem() // seeked to end
-
-                advanceTimeBy(1000)
-                val nextSongState = awaitItem()
-                assertThat(nextSongState.currentSongIndex).isEqualTo(1)
-                assertThat(fakeSongRepository.markedTrackIds).contains(2L)
-            }
-        }
-
-    @Test
-    fun `track end with repeat one does not mark same track again`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            viewModel.state.test {
-                awaitItem() // loading
-                fakeRepository.emitAlbum(album)
-                runCurrent()
-                awaitItem() // content
-
-                fakeSongRepository.markedTrackIds.clear()
-                viewModel.onAction(PlayerAction.OnRepeatToggle)
-                awaitItem() // repeat enabled
-
-                viewModel.onAction(PlayerAction.OnSeek(5000L))
-                awaitItem() // seeked to end
-
-                advanceTimeBy(1000)
-                awaitItem() // restarted
-
-                assertThat(fakeSongRepository.markedTrackIds).isEmpty()
-            }
+            assertThat(fakeAudioPlayer.preparedPlaylist).isEqualTo(initialAlbum.songs)
+            assertThat(fakeAudioPlayer.preparedStartIndex).isEqualTo(0)
         }
 
     // endregion

@@ -9,6 +9,7 @@ data class PlayerState(
     val currentSongIndex: Int = 0,
     val isPlaying: Boolean = false,
     val currentPositionMs: Long = 0L,
+    val durationMs: Long = 0L,
     val isRepeatEnabled: Boolean = false,
     val isLoading: Boolean = true,
     val isEmptyState: Boolean = false,

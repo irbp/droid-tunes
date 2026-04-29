@@ -4,11 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.italopaulino.droidtunes.core.domain.model.Song
+import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayer
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,9 +15,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val TIMER_INTERVAL_MS = 1000L
-
 class PlayerViewModel(
+    private val audioPlayer: AudioPlayer,
     private val getPlayerPlaylistUseCase: GetPlayerPlaylistUseCase,
     private val markSongAsPlayedUseCase: MarkSongAsPlayedUseCase,
     savedStateHandle: SavedStateHandle,
@@ -32,13 +30,13 @@ class PlayerViewModel(
     private val _events = Channel<PlayerEvent>()
     val events = _events.receiveAsFlow()
 
-    private var timerJob: Job? = null
-
     init {
         viewModelScope.launch {
             markSongAsPlayedUseCase(trackId)
         }
+
         viewModelScope.launch {
+            var hasPrepared = false
             getPlayerPlaylistUseCase(collectionId, trackId)
                 .collect { albumWithSongs ->
                     if (albumWithSongs == null || albumWithSongs.songs.isEmpty()) {
@@ -49,44 +47,67 @@ class PlayerViewModel(
                                 isEmptyState = true,
                             )
                         }
-                        stopTimer()
                     } else {
-                        val currentTrackId = if (_state.value.isLoading) {
-                            trackId
-                        } else {
-                            _state.value.currentSong?.trackId ?: trackId
-                        }
-                        val songIndex = findSongIndex(albumWithSongs.songs, currentTrackId)
+                        val songIndex = findSongIndex(albumWithSongs.songs, trackId)
                         _state.update {
                             it.copy(
                                 albumWithSongs = albumWithSongs,
-                                currentSongIndex = songIndex,
                                 isLoading = false,
                                 isEmptyState = false,
-                                isPlaying = true,
-                                currentPositionMs = 0L,
                             )
                         }
-                        startTimer()
+                        if (!hasPrepared) {
+                            audioPlayer.prepare(albumWithSongs.songs, songIndex)
+                            hasPrepared = true
+                        }
                     }
                 }
+        }
+
+        viewModelScope.launch {
+            audioPlayer.state.collect { playerState ->
+                val currentAlbum = _state.value.albumWithSongs
+                val previousIndex = _state.value.currentSongIndex
+                val newIndex = playerState.currentSongIndex
+
+                if (currentAlbum != null && previousIndex != newIndex) {
+                    currentAlbum.songs.getOrNull(newIndex)?.let { song ->
+                        markSongAsPlayedUseCase(song.trackId)
+                    }
+                }
+
+                _state.update {
+                    it.copy(
+                        isPlaying = playerState.isPlaying,
+                        currentPositionMs = playerState.currentPositionMs,
+                        durationMs = playerState.durationMs,
+                        currentSongIndex = playerState.currentSongIndex,
+                        isRepeatEnabled = playerState.isRepeatEnabled,
+                        error = playerState.errorMessage?.let { message ->
+                            dev.italopaulino.droidtunes.core.presentation.UiText
+                                .DynamicString(message)
+                        },
+                    )
+                }
+            }
         }
     }
 
     fun onAction(action: PlayerAction) {
         when (action) {
             PlayerAction.OnPlayPauseClick -> togglePlayPause()
-            PlayerAction.OnNextClick -> goToNext()
-            PlayerAction.OnPreviousClick -> goToPrevious()
-            is PlayerAction.OnSeek -> seekTo(action.positionMs)
-            PlayerAction.OnRepeatToggle -> toggleRepeat()
+            PlayerAction.OnNextClick -> audioPlayer.skipToNext()
+            PlayerAction.OnPreviousClick -> audioPlayer.skipToPrevious()
+            is PlayerAction.OnSeek -> audioPlayer.seekTo(action.positionMs)
+            PlayerAction.OnRepeatToggle -> audioPlayer.toggleRepeatMode()
         }
     }
 
-    private fun markCurrentSongAsPlayed() {
-        val currentSong = _state.value.currentSong ?: return
-        viewModelScope.launch {
-            markSongAsPlayedUseCase(currentSong.trackId)
+    private fun togglePlayPause() {
+        if (_state.value.isPlaying) {
+            audioPlayer.pause()
+        } else {
+            audioPlayer.play()
         }
     }
 
@@ -98,117 +119,8 @@ class PlayerViewModel(
         return if (index >= 0) index else 0
     }
 
-    private fun togglePlayPause() {
-        _state.update { it.copy(isPlaying = !it.isPlaying) }
-        if (_state.value.isPlaying) {
-            startTimer()
-        } else {
-            stopTimer()
-        }
-    }
-
-    private fun goToNext() {
-        val currentState = _state.value
-        if (!currentState.hasNext) return
-        _state.update {
-            it.copy(
-                currentSongIndex = it.currentSongIndex + 1,
-                currentPositionMs = 0L,
-            )
-        }
-        markCurrentSongAsPlayed()
-        if (!currentState.isPlaying) {
-            stopTimer()
-        } else {
-            startTimer()
-        }
-    }
-
-    private fun goToPrevious() {
-        val currentState = _state.value
-        if (!currentState.hasPrevious) return
-        _state.update {
-            it.copy(
-                currentSongIndex = it.currentSongIndex - 1,
-                currentPositionMs = 0L,
-            )
-        }
-        markCurrentSongAsPlayed()
-        if (!currentState.isPlaying) {
-            stopTimer()
-        } else {
-            startTimer()
-        }
-    }
-
-    private fun seekTo(positionMs: Long) {
-        val song = _state.value.currentSong ?: return
-        val coerced = positionMs.coerceIn(0L, song.trackTimeMillis)
-        _state.update { it.copy(currentPositionMs = coerced) }
-    }
-
-    private fun toggleRepeat() {
-        _state.update { it.copy(isRepeatEnabled = !it.isRepeatEnabled) }
-    }
-
-    private fun startTimer() {
-        stopTimer()
-        timerJob = viewModelScope.launch {
-            var running = true
-            while (running) {
-                delay(TIMER_INTERVAL_MS)
-                val currentState = _state.value
-                val song = currentState.currentSong
-                if (!currentState.isPlaying || song == null) {
-                    running = false
-                } else {
-                    val newPosition = currentState.currentPositionMs + TIMER_INTERVAL_MS
-                    if (newPosition >= song.trackTimeMillis) {
-                        handleTrackEnd()
-                    } else {
-                        _state.update { it.copy(currentPositionMs = newPosition) }
-                    }
-                }
-            }
-            stopTimer()
-        }
-    }
-
-    private fun handleTrackEnd() {
-        val currentState = _state.value
-        when {
-            currentState.isRepeatEnabled -> {
-                _state.update { it.copy(currentPositionMs = 0L) }
-            }
-            currentState.hasNext -> {
-                _state.update {
-                    it.copy(
-                        currentSongIndex = it.currentSongIndex + 1,
-                        currentPositionMs = 0L,
-                    )
-                }
-                markCurrentSongAsPlayed()
-            }
-            else -> {
-                _state.update {
-                    it.copy(
-                        currentSongIndex = 0,
-                        currentPositionMs = 0L,
-                        isPlaying = false,
-                    )
-                }
-                stopTimer()
-            }
-        }
-    }
-
-    private fun stopTimer() {
-        timerJob?.cancel()
-        timerJob = null
-    }
-
     override fun onCleared() {
         super.onCleared()
-        stopTimer()
+        audioPlayer.release()
     }
 }
