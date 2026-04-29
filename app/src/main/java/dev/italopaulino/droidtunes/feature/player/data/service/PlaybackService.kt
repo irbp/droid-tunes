@@ -2,7 +2,7 @@ package dev.italopaulino.droidtunes.feature.player.data.service
 
 import android.app.PendingIntent
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -60,7 +60,7 @@ class PlaybackService : MediaSessionService() {
     private fun createDefaultSessionActivity(): PendingIntent {
         val intent = Intent(this, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            data = Uri.parse("droidtunes://player")
+            data = "droidtunes://player".toUri()
         }
         return PendingIntent.getActivity(
             this,
@@ -78,7 +78,7 @@ class PlaybackService : MediaSessionService() {
 
         val intent = Intent(this, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            data = Uri.parse("droidtunes://player/$collectionId/$trackId")
+            data = "droidtunes://player/$collectionId/$trackId".toUri()
         }
         val pendingIntent = PendingIntent.getActivity(
             this,

@@ -3,11 +3,9 @@ package dev.italopaulino.droidtunes
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import dev.italopaulino.droidtunes.core.navigation.DeepLinkHandler
 import dev.italopaulino.droidtunes.di.appModule
 import dev.italopaulino.droidtunes.feature.album.presentation.AlbumRoute
 import dev.italopaulino.droidtunes.feature.album.presentation.albumGraph
@@ -17,7 +15,6 @@ import dev.italopaulino.droidtunes.feature.search.presentation.SearchGraphRoute
 import dev.italopaulino.droidtunes.feature.search.presentation.searchGraph
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import org.koin.compose.KoinApplication
-import org.koin.compose.koinInject
 import org.koin.dsl.koinConfiguration
 
 @Composable
@@ -29,13 +26,6 @@ fun App(modifier: Modifier = Modifier) {
     ) {
         DroidTunesTheme {
             val navController = rememberNavController()
-            val deepLinkHandler: DeepLinkHandler = koinInject()
-
-            LaunchedEffect(deepLinkHandler) {
-                deepLinkHandler.deepLinks.collect { uri ->
-                    navController.navigate(uri)
-                }
-            }
 
             NavHost(
                 navController = navController,
