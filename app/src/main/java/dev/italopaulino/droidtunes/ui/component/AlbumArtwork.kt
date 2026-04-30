@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.designsystem.component
+package dev.italopaulino.droidtunes.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints

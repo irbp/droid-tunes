@@ -30,7 +30,6 @@ class PackageStructureTest {
             "domain",
             "data",
             "presentation",
-            "designsystem",
             "database",
             "di",
             "network",

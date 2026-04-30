@@ -24,7 +24,7 @@ dev.italopaulino.emuhub/
 │   ├── domain/              ← Shared domain models, repository interfaces, error types, Result
 │   ├── data/                ← Shared data logic, Ktor HttpClient factory, shared network/DB helpers
 │   ├── presentation/        ← Shared UI utilities (ObserveAsEvents, UiText, etc.)
-│   ├── designsystem/        ← Reusable Compose components, colors, theme, typography
+
 │   └── database/            ← @Database class, Database provider, migrations ONLY
 ├── feature/
 │   └── <name>/
@@ -48,7 +48,7 @@ For standalone, self-contained concerns that involve meaningful complexity (mult
 
 | Layer | May depend on |
 |---|---|
-| `presentation` | `domain` (own feature), `domain` (other features), `core.domain`, `core.presentation`, `core.designsystem` |
+| `presentation` | `domain` (own feature), `domain` (other features), `core.domain`, `core.presentation`, `ui.component`, `ui.theme` |
 | `data` | `domain` (own feature), `core.domain`, `core.data`, `core.database` |
 | `domain` | `core.domain` and `domain` (other features) — never `data` or `presentation` |
 | `:app` / DI | everything (wires all packages) |

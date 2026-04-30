@@ -24,8 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.italopaulino.droidtunes.R
-import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
 import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
+import dev.italopaulino.droidtunes.ui.component.AlbumArtwork
 
 @Composable
 fun SongItem(

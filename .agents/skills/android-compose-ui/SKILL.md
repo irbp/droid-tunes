@@ -162,7 +162,7 @@ fun Modifier.roundedBackground(color: Color, radius: Dp) =
 
 ## Design System & Slot APIs
 
-The design system lives in `core.designsystem` and contains reusable Compose components, colors, theme, and typography.
+Reusable Compose components live in `ui.component`. Colors, theme, and typography live in `ui.theme`.
 
 Use slot APIs (passing `@Composable` lambdas) primarily for design system components that need flexible content areas:
 

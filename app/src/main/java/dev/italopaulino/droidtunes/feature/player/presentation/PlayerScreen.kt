@@ -54,12 +54,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
-import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
-import dev.italopaulino.droidtunes.core.designsystem.component.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.core.presentation.formatDuration
 import dev.italopaulino.droidtunes.feature.album.domain.model.Album
 import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
+import dev.italopaulino.droidtunes.ui.component.AlbumArtwork
+import dev.italopaulino.droidtunes.ui.component.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import dev.italopaulino.droidtunes.ui.theme.SurfaceDark
 import org.koin.androidx.compose.koinViewModel
