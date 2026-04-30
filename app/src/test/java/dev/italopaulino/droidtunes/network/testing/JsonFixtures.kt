@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.network.testing
+package dev.italopaulino.droidtunes.network.testing
 
 const val SEARCH_SONGS_RESPONSE: String = """
 {

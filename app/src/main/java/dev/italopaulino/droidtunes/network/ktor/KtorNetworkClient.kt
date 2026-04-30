@@ -1,12 +1,12 @@
 @file:Suppress("MagicNumber")
 
-package dev.italopaulino.droidtunes.core.network.ktor
+package dev.italopaulino.droidtunes.network.ktor
 
 import android.util.Log
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.network.HttpMethod
-import dev.italopaulino.droidtunes.core.network.NetworkClient
+import dev.italopaulino.droidtunes.network.HttpMethod
+import dev.italopaulino.droidtunes.network.NetworkClient
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder

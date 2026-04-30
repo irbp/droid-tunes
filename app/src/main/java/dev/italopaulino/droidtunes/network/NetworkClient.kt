@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.network
+package dev.italopaulino.droidtunes.network
 
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result

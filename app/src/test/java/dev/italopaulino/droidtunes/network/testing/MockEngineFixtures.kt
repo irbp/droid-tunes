@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.network.testing
+package dev.italopaulino.droidtunes.network.testing
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

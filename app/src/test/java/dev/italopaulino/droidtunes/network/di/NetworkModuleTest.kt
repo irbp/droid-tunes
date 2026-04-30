@@ -1,10 +1,10 @@
-package dev.italopaulino.droidtunes.core.di
+package dev.italopaulino.droidtunes.network.di
 
 import assertk.assertThat
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isSameInstanceAs
-import dev.italopaulino.droidtunes.core.network.NetworkClient
-import dev.italopaulino.droidtunes.core.network.ktor.KtorNetworkClient
+import dev.italopaulino.droidtunes.network.NetworkClient
+import dev.italopaulino.droidtunes.network.ktor.KtorNetworkClient
 import io.ktor.client.HttpClient
 import org.junit.Rule
 import org.junit.Test

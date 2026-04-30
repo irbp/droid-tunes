@@ -1,12 +1,12 @@
-package dev.italopaulino.droidtunes.core.network
+package dev.italopaulino.droidtunes.network
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.network.ktor.HttpClientFactory
-import dev.italopaulino.droidtunes.core.network.ktor.KtorNetworkClient
+import dev.italopaulino.droidtunes.network.ktor.HttpClientFactory
+import dev.italopaulino.droidtunes.network.ktor.KtorNetworkClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders

@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.network.ktor
+package dev.italopaulino.droidtunes.network.ktor
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo

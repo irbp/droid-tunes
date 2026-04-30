@@ -6,11 +6,11 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.network.testing.ALBUM_WITH_SONGS_RESPONSE
-import dev.italopaulino.droidtunes.core.network.testing.createMockNetworkClient
-import dev.italopaulino.droidtunes.core.network.testing.mockEngineRespondingError
-import dev.italopaulino.droidtunes.core.network.testing.mockEngineRespondingJson
-import dev.italopaulino.droidtunes.core.network.testing.mockEngineThrowing
+import dev.italopaulino.droidtunes.network.testing.ALBUM_WITH_SONGS_RESPONSE
+import dev.italopaulino.droidtunes.network.testing.createMockNetworkClient
+import dev.italopaulino.droidtunes.network.testing.mockEngineRespondingError
+import dev.italopaulino.droidtunes.network.testing.mockEngineRespondingJson
+import dev.italopaulino.droidtunes.network.testing.mockEngineThrowing
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest

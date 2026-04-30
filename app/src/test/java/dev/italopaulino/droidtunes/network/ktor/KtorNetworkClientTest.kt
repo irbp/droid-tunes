@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.network.ktor
+package dev.italopaulino.droidtunes.network.ktor
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -7,8 +7,8 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.network.HttpMethod
-import dev.italopaulino.droidtunes.core.network.testing.mockEngineThrowing
+import dev.italopaulino.droidtunes.network.HttpMethod
+import dev.italopaulino.droidtunes.network.testing.mockEngineThrowing
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
