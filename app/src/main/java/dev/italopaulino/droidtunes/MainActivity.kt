@@ -1,47 +1,42 @@
 package dev.italopaulino.droidtunes
 
+import android.animation.ObjectAnimator
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
+import androidx.core.animation.doOnEnd
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
+private const val SHAKE_DURATION_MS = 400L
+
+@Suppress("MagicNumber")
+private val shakePositions = floatArrayOf(0f, 20f, -20f, 15f, -15f, 10f, -10f, 5f, -5f, 0f)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
         setContent {
-            DroidTunesTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            App()
+        }
+
+        splashScreen.setOnExitAnimationListener { splashScreenView ->
+            val shake = ObjectAnimator.ofFloat(
+                splashScreenView.view,
+                View.TRANSLATION_X,
+                *shakePositions,
+            )
+
+            shake.apply {
+                duration = SHAKE_DURATION_MS
+                doOnEnd { splashScreenView.remove() }
+                start()
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    DroidTunesTheme {
-        Greeting("Android")
     }
 }

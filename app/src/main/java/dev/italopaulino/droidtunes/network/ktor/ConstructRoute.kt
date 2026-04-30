@@ -1,0 +1,10 @@
+package dev.italopaulino.droidtunes.network.ktor
+
+import dev.italopaulino.droidtunes.BuildConfig
+
+fun constructRoute(route: String): String =
+    when {
+        route.startsWith("http://") || route.startsWith("https://") -> route
+        route.startsWith("/") -> BuildConfig.BASE_URL + route
+        else -> BuildConfig.BASE_URL + "/$route"
+    }

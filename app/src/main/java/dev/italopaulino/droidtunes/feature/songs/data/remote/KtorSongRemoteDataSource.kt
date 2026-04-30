@@ -1,0 +1,27 @@
+package dev.italopaulino.droidtunes.feature.songs.data.remote
+
+import dev.italopaulino.droidtunes.core.domain.DataError
+import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.core.domain.map
+import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
+import dev.italopaulino.droidtunes.network.NetworkClient
+import dev.italopaulino.droidtunes.network.get
+
+class KtorSongRemoteDataSource(
+    private val networkClient: NetworkClient,
+) : SongRemoteDataSource {
+    override suspend fun searchSongs(
+        query: String,
+        limit: Int,
+    ): Result<PaginatedData<SongDto>, DataError.Network> =
+        networkClient
+            .get<SearchResponseDto>(
+                route = "/search",
+                queryParameters = mapOf(
+                    "term" to query,
+                    "media" to "music",
+                    "limit" to limit,
+                    "entity" to "song",
+                ),
+            ).map { PaginatedData(it.results, it.resultCount) }
+}

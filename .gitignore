@@ -56,6 +56,7 @@ google-services.json
 # ===== Secrets =====
 
 secrets.properties
+keystore.properties
 .env
 
 # ===== Test outputs =====

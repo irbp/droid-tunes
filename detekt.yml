@@ -1,0 +1,130 @@
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: false
+  checkExhaustiveness: false
+
+complexity:
+  active: true
+  LongParameterList:
+    active: true
+    functionThreshold: 8
+    constructorThreshold: 6
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+    ignoreAnnotated:
+      - Composable
+      - Test
+  LongMethod:
+    active: true
+    threshold: 50
+    ignoreAnnotated:
+      - Composable
+      - Test
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 10
+    thresholdInClasses: 15
+    thresholdInInterfaces: 10
+    thresholdInObjects: 10
+    thresholdInEnums: 10
+    ignoreDeprecated: false
+    ignorePrivate: true
+    ignoreOverridden: true
+    ignoreAnnotatedFunctions: []
+    excludes: ['**/*Test.kt']
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 10
+    ignoreSingleWhenExpression: true
+    ignoreSimpleWhenEntries: false
+    ignoreNestingFunctions: false
+    nestingFunctions: [run, let, apply, with, also, use, forEach, isNotNull, ifNull]
+    excludes: ['**/*Test.kt']
+  NestedBlockDepth:
+    active: true
+    threshold: 3
+  LargeClass:
+    active: true
+    threshold: 200
+    excludes: ['**/*Test.kt']
+
+naming:
+  active: true
+  FunctionNaming:
+    active: true
+    functionPattern: '[a-z][a-zA-Z0-9]*'
+    excludeClassPattern: '$^'
+    ignoreAnnotated:
+      - Composable
+    excludes: ['**/*Test.kt']
+  ConstructorParameterNaming:
+    active: true
+    parameterPattern: '[a-z][A-Za-z0-9]*'
+    privateParameterPattern: '[a-z][A-Za-z0-9]*'
+    excludeClassPattern: '$^'
+  TopLevelPropertyNaming:
+    active: true
+    constantPattern: '[A-Z][_A-Z0-9]*'
+    propertyPattern: '[A-Za-z][_A-Za-z0-9]*'
+    privatePropertyPattern: '(_)?[A-Za-z][_A-Za-z0-9]*'
+
+style:
+  active: true
+  UnusedImports:
+    active: true
+  UnusedPrivateMember:
+    active: true
+    allowedNames: '.*Preview.*'
+  WildcardImport:
+    active: true
+    excludes: ['**/*Test.kt']
+  MagicNumber:
+    active: true
+    ignoreNumbers: ['-1', '0', '1', '2']
+    ignoreHashCodeFunction: true
+    ignorePropertyDeclaration: false
+    ignoreLocalVariableDeclaration: false
+    ignoreConstantDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotation: false
+    ignoreNamedArgument: true
+    ignoreEnums: false
+    ignoreRanges: false
+    ignoreAnnotated:
+      - Composable
+      - Test
+    excludes: ['**/*Test.kt', '**/theme/**']
+  MaxLineLength:
+    active: false
+
+performance:
+  active: true
+  SpreadOperator:
+    active: false
+
+# Compose rules (detekt-compose)
+ComposeRuleSet:
+  active: true
+  ComposeComposableModifierMissing:
+    active: true
+  ComposeContentEmitterReturningValues:
+    active: true
+  ComposeModifierMissing:
+    active: true
+  ComposeModifierReused:
+    active: true
+  ComposeMutableParameters:
+    active: true
+  ComposeNaming:
+    active: true
+  ComposeParameterOrder:
+    active: true
+  ComposePreviewPublic:
+    active: true
+  ComposeRememberMissing:
+    active: true
+  ComposeViewModelForwarding:
+    active: true

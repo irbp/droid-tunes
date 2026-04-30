@@ -1,3 +1,41 @@
 <resources>
-    <string name="app_name">DroidTunes</string>
+    <string name="app_name" translatable="false">DroidTunes</string>
+
+    <!-- Common -->
+    <string name="common_cd_album_art">Album art</string>
+    <string name="common_cd_back_button">Back</string>
+
+    <!-- Songs -->
+    <string name="songs_title">Songs</string>
+    <string name="songs_hint">Search</string>
+    <string name="songs_empty_results">No songs found</string>
+    <string name="songs_cd_search_icon">Search</string>
+    <string name="songs_cd_clear_search">Clear search</string>
+    <string name="songs_cd_more_options">More options</string>
+    <string name="songs_view_album">View album</string>
+    <string name="songs_cd_view_album">View album</string>
+    <string name="songs_empty_recently_played">No recently played songs yet</string>
+    <string name="songs_offline_placeholder">No results found. Check your connection and try again.</string>
+    <string name="songs_error_empty_query">Search query cannot be empty</string>
+
+    <!-- Album -->
+    <string name="album_empty_songs">No songs found for this album</string>
+
+    <!-- Player -->
+    <string name="player_title">Now playing</string>
+    <string name="player_cd_play">Play</string>
+    <string name="player_cd_pause">Pause</string>
+    <string name="player_cd_previous">Previous</string>
+    <string name="player_cd_next">Next</string>
+    <string name="player_cd_repeat">Repeat</string>
+    <string name="player_cd_repeat_enabled">Repeat enabled</string>
+    <string name="player_cd_artwork">Album art</string>
+    <string name="player_cd_more_options">More options</string>
+
+    <!-- Errors -->
+    <string name="error_unknown">Something went wrong</string>
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_server">Server error</string>
+    <string name="error_request_timeout">Request timed out</string>
+    <string name="error_disk_full">Disk is full</string>
 </resources>
