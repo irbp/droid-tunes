@@ -35,7 +35,7 @@ jobs:
       - name: Decode keystore
         run: |
           mkdir -p app/keystore
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/keystore/droidtunes-release.keystore
+          printf '%s' '${{ secrets.KEYSTORE_BASE64 }}' | base64 -d > app/keystore/droidtunes-release.keystore
 
       - name: Create keystore.properties
         run: |
