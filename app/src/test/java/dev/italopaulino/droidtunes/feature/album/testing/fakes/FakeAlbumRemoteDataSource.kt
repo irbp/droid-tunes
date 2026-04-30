@@ -11,7 +11,9 @@ class FakeAlbumRemoteDataSource : AlbumRemoteDataSource {
         Result.Error(DataError.Network.UNKNOWN)
     var callCount = 0
 
-    override suspend fun fetchAlbumWithSongs(collectionId: Long): Result<Pair<AlbumDto, List<SongDto>>, DataError.Network> {
+    override suspend fun fetchAlbumWithSongs(
+        collectionId: Long,
+    ): Result<Pair<AlbumDto, List<SongDto>>, DataError.Network> {
         callCount++
         return result
     }

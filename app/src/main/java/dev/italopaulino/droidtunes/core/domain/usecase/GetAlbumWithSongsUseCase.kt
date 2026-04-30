@@ -7,5 +7,6 @@ import kotlinx.coroutines.flow.Flow
 class GetAlbumWithSongsUseCase(
     private val albumRepository: AlbumRepository,
 ) {
-    operator fun invoke(collectionId: Long): Flow<AlbumWithSongs?> = albumRepository.getAlbumWithSongs(collectionId)
+    operator fun invoke(collectionId: Long): Flow<AlbumWithSongs?> =
+        albumRepository.getAlbumWithSongs(collectionId)
 }

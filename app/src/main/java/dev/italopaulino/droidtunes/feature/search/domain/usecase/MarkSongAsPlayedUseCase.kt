@@ -7,5 +7,6 @@ import dev.italopaulino.droidtunes.feature.search.domain.repository.SongReposito
 class MarkSongAsPlayedUseCase(
     private val songRepository: SongRepository,
 ) {
-    suspend operator fun invoke(trackId: Long): EmptyResult<DataError> = songRepository.markSongAsPlayed(trackId)
+    suspend operator fun invoke(trackId: Long): EmptyResult<DataError> =
+        songRepository.markSongAsPlayed(trackId)
 }

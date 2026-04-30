@@ -55,7 +55,9 @@ class KtorNetworkClient(
         }
 
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun safeCall(execute: suspend () -> HttpResponse): Result<HttpResponse, DataError.Network> =
+    private suspend fun safeCall(
+        execute: suspend () -> HttpResponse,
+    ): Result<HttpResponse, DataError.Network> =
         try {
             Result.Success(execute())
         } catch (e: IOException) {

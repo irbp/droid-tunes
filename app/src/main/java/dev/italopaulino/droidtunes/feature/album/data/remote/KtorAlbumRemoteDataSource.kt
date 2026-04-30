@@ -13,7 +13,9 @@ import kotlinx.serialization.json.jsonPrimitive
 class KtorAlbumRemoteDataSource(
     private val networkClient: NetworkClient,
 ) : AlbumRemoteDataSource {
-    override suspend fun fetchAlbumWithSongs(collectionId: Long): Result<Pair<AlbumDto, List<SongDto>>, DataError.Network> {
+    override suspend fun fetchAlbumWithSongs(
+        collectionId: Long,
+    ): Result<Pair<AlbumDto, List<SongDto>>, DataError.Network> {
         val responseResult = networkClient.get<LookupResponseDto>(
             route = "/lookup",
             queryParameters = mapOf(

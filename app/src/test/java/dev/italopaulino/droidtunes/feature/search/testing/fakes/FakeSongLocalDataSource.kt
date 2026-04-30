@@ -35,7 +35,13 @@ class FakeSongLocalDataSource : SongLocalDataSource {
                 .take(RECENTLY_PLAYED_LIMIT),
         )
 
-    override fun getSongByTrackId(trackId: Long): Flow<SongEntity?> = songs.map { list -> list.find { it.trackId == trackId } }
+    override fun getSongByTrackId(trackId: Long): Flow<SongEntity?> =
+        songs.map { list ->
+            list.find {
+                it.trackId ==
+                    trackId
+            }
+        }
 
     override suspend fun saveSongs(
         query: String?,
@@ -61,7 +67,13 @@ class FakeSongLocalDataSource : SongLocalDataSource {
 
     override suspend fun markAsPlayed(trackId: Long): EmptyResult<DataError.Local> {
         val updated = songs.value.map { song ->
-            if (song.trackId == trackId) song.copy(lastPlayedAt = System.currentTimeMillis()) else song
+            if (song.trackId ==
+                trackId
+            ) {
+                song.copy(lastPlayedAt = System.currentTimeMillis())
+            } else {
+                song
+            }
         }
         songs.value = updated
         return Result.Success(Unit)

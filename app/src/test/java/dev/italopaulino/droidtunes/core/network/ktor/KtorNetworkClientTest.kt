@@ -365,7 +365,9 @@ class KtorNetworkClientTest {
         runTest {
             // Given
             val client = KtorNetworkClient(
-                HttpClientFactory.create(mockEngineThrowing(kotlinx.io.IOException("No connection"))),
+                HttpClientFactory.create(
+                    mockEngineThrowing(kotlinx.io.IOException("No connection")),
+                ),
             )
 
             // When
@@ -384,7 +386,9 @@ class KtorNetworkClientTest {
         runTest {
             // Given
             val client = KtorNetworkClient(
-                HttpClientFactory.create(mockEngineThrowing(JsonConvertException("Bad JSON", RuntimeException()))),
+                HttpClientFactory.create(
+                    mockEngineThrowing(JsonConvertException("Bad JSON", RuntimeException())),
+                ),
             )
 
             // When

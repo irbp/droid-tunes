@@ -45,7 +45,8 @@ class KtorAlbumRemoteDataSourceTest {
     fun `maps 500 to server error`() =
         runTest {
             // Given
-            val dataSource = createDataSource(mockEngineRespondingError(HttpStatusCode.InternalServerError))
+            val dataSource =
+                createDataSource(mockEngineRespondingError(HttpStatusCode.InternalServerError))
 
             // When
             val result = dataSource.fetchAlbumWithSongs(1)
@@ -58,7 +59,8 @@ class KtorAlbumRemoteDataSourceTest {
     fun `maps connection error to no internet`() =
         runTest {
             // Given
-            val dataSource = createDataSource(mockEngineThrowing(java.io.IOException("No internet")))
+            val dataSource =
+                createDataSource(mockEngineThrowing(java.io.IOException("No internet")))
 
             // When
             val result = dataSource.fetchAlbumWithSongs(1)

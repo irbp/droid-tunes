@@ -17,6 +17,9 @@ fun aPaginatedSongsResult(
         ),
     )
 
-fun anEmptyPaginatedResult(): Result.Success<PaginatedData<Song>> = Result.Success(PaginatedData(emptyList(), 0))
+fun anEmptyPaginatedResult(): Result.Success<PaginatedData<Song>> =
+    Result.Success(PaginatedData(emptyList(), 0))
 
-fun aPaginatedSongsError(error: DataError.Network = DataError.Network.SERVER_ERROR): Result.Error<DataError> = Result.Error(error)
+fun aPaginatedSongsError(
+    error: DataError.Network = DataError.Network.SERVER_ERROR,
+): Result.Error<DataError> = Result.Error(error)

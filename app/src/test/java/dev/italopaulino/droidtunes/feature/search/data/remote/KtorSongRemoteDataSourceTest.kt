@@ -35,14 +35,17 @@ class KtorSongRemoteDataSourceTest {
             assertThat(data.totalAvailable).isEqualTo(1)
             assertThat(data.items.first().trackId).isEqualTo(123)
             assertThat(data.items.first().trackName).isEqualTo("Hello")
-            assertThat(data.items.first().artworkUrlSmall).isEqualTo("https://artwork.com/100x100bb.jpg")
+            assertThat(
+                data.items.first().artworkUrlSmall,
+            ).isEqualTo("https://artwork.com/100x100bb.jpg")
         }
 
     @Test
     fun `maps 500 to server error`() =
         runTest {
             // Given
-            val dataSource = createDataSource(mockEngineRespondingError(HttpStatusCode.InternalServerError))
+            val dataSource =
+                createDataSource(mockEngineRespondingError(HttpStatusCode.InternalServerError))
 
             // When
             val result = dataSource.searchSongs("query", 20)
@@ -68,7 +71,8 @@ class KtorSongRemoteDataSourceTest {
     fun `maps connection error to no internet`() =
         runTest {
             // Given
-            val dataSource = createDataSource(mockEngineThrowing(java.io.IOException("No internet")))
+            val dataSource =
+                createDataSource(mockEngineThrowing(java.io.IOException("No internet")))
 
             // When
             val result = dataSource.searchSongs("query", 20)

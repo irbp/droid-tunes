@@ -28,7 +28,8 @@ class SearchSongsUseCase(
             .searchSongs(query.trim(), apiLimit)
             .map { data ->
                 val items = data.items.drop(offset).take(limit)
-                val hasMorePages = data.items.size == apiLimit && (offset + items.size < MAX_API_LIMIT)
+                val hasMorePages =
+                    data.items.size == apiLimit && (offset + items.size < MAX_API_LIMIT)
                 PaginatedResult(
                     items = items,
                     hasMorePages = hasMorePages,

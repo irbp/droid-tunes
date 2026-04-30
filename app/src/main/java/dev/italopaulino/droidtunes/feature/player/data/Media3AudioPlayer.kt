@@ -58,7 +58,9 @@ class Media3AudioPlayer(
         val controller = mediaController ?: return
         val mediaItems = playlist.map { it.toMediaItem() }
 
-        if (isSamePlaylist(controller, mediaItems) && controller.currentMediaItemIndex == startIndex) {
+        if (isSamePlaylist(controller, mediaItems) &&
+            controller.currentMediaItemIndex == startIndex
+        ) {
             if (!controller.isPlaying) {
                 controller.play()
             }

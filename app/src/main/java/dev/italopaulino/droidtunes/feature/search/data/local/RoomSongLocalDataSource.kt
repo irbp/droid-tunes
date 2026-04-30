@@ -5,6 +5,7 @@ import android.util.Log
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
+import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
 import dev.italopaulino.droidtunes.feature.search.data.entity.SongQueryEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -14,18 +15,16 @@ class RoomSongLocalDataSource(
     private val songDao: SongDao,
     private val songQueryDao: SongQueryDao,
 ) : SongLocalDataSource {
-    override fun getSongs(query: String): Flow<List<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity>> =
-        songDao.getSongsByQuery(query)
+    override fun getSongs(query: String): Flow<List<SongEntity>> = songDao.getSongsByQuery(query)
 
-    override fun getRecentlyPlayed(): Flow<List<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity>> =
-        songDao.getRecentlyPlayed()
+    override fun getRecentlyPlayed(): Flow<List<SongEntity>> = songDao.getRecentlyPlayed()
 
-    override fun getSongByTrackId(trackId: Long): Flow<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity?> =
+    override fun getSongByTrackId(trackId: Long): Flow<SongEntity?> =
         songDao.getSongByTrackId(trackId)
 
     override suspend fun saveSongs(
         query: String?,
-        songs: List<dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity>,
+        songs: List<SongEntity>,
     ): EmptyResult<DataError.Local> =
         try {
             query?.let { songQueryDao.deleteByQuery(it) }

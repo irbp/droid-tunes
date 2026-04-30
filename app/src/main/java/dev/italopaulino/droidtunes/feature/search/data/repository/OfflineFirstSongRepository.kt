@@ -48,9 +48,13 @@ class OfflineFirstSongRepository(
             entities.map { it.toSong() }
         }
 
-    override fun getSongByTrackId(trackId: Long): Flow<Song?> = localDataSource.getSongByTrackId(trackId).map { it?.toSong() }
+    override fun getSongByTrackId(trackId: Long): Flow<Song?> =
+        localDataSource.getSongByTrackId(trackId).map {
+            it?.toSong()
+        }
 
-    override suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError> = localDataSource.markAsPlayed(trackId)
+    override suspend fun markSongAsPlayed(trackId: Long): EmptyResult<DataError> =
+        localDataSource.markAsPlayed(trackId)
 
     private suspend fun fallbackToLocal(
         result: Result<PaginatedData<Song>, DataError>,

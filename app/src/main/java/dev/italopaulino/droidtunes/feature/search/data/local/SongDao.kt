@@ -28,7 +28,9 @@ interface SongDao {
     @Query("SELECT * FROM songs WHERE track_id = :trackId")
     fun getSongByTrackId(trackId: Long): Flow<SongEntity?>
 
-    @Query("SELECT * FROM songs WHERE last_played_at IS NOT NULL ORDER BY last_played_at DESC LIMIT 20")
+    @Query(
+        "SELECT * FROM songs WHERE last_played_at IS NOT NULL ORDER BY last_played_at DESC LIMIT 20",
+    )
     fun getRecentlyPlayed(): Flow<List<SongEntity>>
 
     @Query("UPDATE songs SET last_played_at = :timestamp WHERE track_id = :trackId")

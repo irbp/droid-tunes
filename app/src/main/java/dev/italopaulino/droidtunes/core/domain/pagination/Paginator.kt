@@ -17,7 +17,8 @@ object Paginator {
         val items = allItems.drop(offset).take(limit)
         return PaginatedResult(
             items = items,
-            hasMorePages = (offset + items.size < totalAvailable) && (offset + items.size < maxApiLimit),
+            hasMorePages =
+                (offset + items.size < totalAvailable) && (offset + items.size < maxApiLimit),
         )
     }
 }

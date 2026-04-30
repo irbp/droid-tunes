@@ -50,9 +50,19 @@ class FakeSongDao(
         this@FakeSongDao.songs.value = updated
     }
 
-    override suspend fun getSongsByTrackIds(trackIds: List<Long>): List<SongEntity> = songs.value.filter { it.trackId in trackIds }
+    override suspend fun getSongsByTrackIds(trackIds: List<Long>): List<SongEntity> =
+        songs.value.filter {
+            it.trackId in
+                trackIds
+        }
 
-    override fun getSongByTrackId(trackId: Long): Flow<SongEntity?> = songs.map { list -> list.find { it.trackId == trackId } }
+    override fun getSongByTrackId(trackId: Long): Flow<SongEntity?> =
+        songs.map { list ->
+            list.find {
+                it.trackId ==
+                    trackId
+            }
+        }
 
     override suspend fun updateLastPlayed(
         trackId: Long,

@@ -115,7 +115,9 @@ fun PlayerScreen(
                         IconButton(onClick = { onAction(PlayerAction.OnMoreOptionsClick) }) {
                             Icon(
                                 imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.player_cd_more_options),
+                                contentDescription = stringResource(
+                                    R.string.player_cd_more_options,
+                                ),
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
                         }

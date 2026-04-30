@@ -47,7 +47,8 @@ class FakeAlbumLocalDataSource : AlbumLocalDataSource {
         songs: List<SongEntity>,
     ): EmptyResult<DataError.Local> {
         saveCallCount++
-        this.albums.value = this.albums.value.filter { it.collectionId != album.collectionId } + album
+        this.albums.value =
+            this.albums.value.filter { it.collectionId != album.collectionId } + album
         this.songs.value = this.songs.value.filter { it.collectionId != album.collectionId } + songs
         return Result.Success(Unit)
     }

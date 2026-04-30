@@ -23,7 +23,8 @@ class FeatureIndependenceTest {
             file.imports.none { import ->
                 val isOtherFeature = import.name.contains("dev.italopaulino.droidtunes.feature.") &&
                     !import.name.contains("dev.italopaulino.droidtunes.feature.$featureName.")
-                val isDataOrPresentation = import.name.contains(".data.") || import.name.contains(".presentation.")
+                val isDataOrPresentation =
+                    import.name.contains(".data.") || import.name.contains(".presentation.")
                 isOtherFeature && isDataOrPresentation
             }
         }

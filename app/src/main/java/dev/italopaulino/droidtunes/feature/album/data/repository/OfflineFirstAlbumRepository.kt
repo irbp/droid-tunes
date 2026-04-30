@@ -32,7 +32,8 @@ class OfflineFirstAlbumRepository(
             emitAll(localDataSource.getAlbumWithSongs(collectionId))
         }
 
-    override suspend fun refreshAlbum(collectionId: Long): EmptyResult<DataError> = refreshAlbumFromRemote(collectionId)
+    override suspend fun refreshAlbum(collectionId: Long): EmptyResult<DataError> =
+        refreshAlbumFromRemote(collectionId)
 
     private suspend fun refreshAlbumFromRemote(collectionId: Long): EmptyResult<DataError> {
         if (collectionId <= 0L) {
