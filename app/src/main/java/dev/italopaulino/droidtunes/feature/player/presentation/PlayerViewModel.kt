@@ -3,9 +3,9 @@ package dev.italopaulino.droidtunes.feature.player.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayer
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.feature.songs.domain.usecase.MarkSongAsPlayedUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow

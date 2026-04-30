@@ -7,11 +7,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.feature.player.data.mapper.toMediaItem
 import dev.italopaulino.droidtunes.feature.player.data.service.PlaybackService
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayer
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayerState
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel

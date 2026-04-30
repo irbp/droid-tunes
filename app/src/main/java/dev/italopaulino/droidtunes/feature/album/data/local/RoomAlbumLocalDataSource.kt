@@ -5,8 +5,8 @@ import android.util.Log
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.feature.album.data.mapper.toAlbum
+import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.feature.songs.data.local.SongDao
 import dev.italopaulino.droidtunes.feature.songs.data.local.SongEntity
 import dev.italopaulino.droidtunes.feature.songs.data.mapper.toSong

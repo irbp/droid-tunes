@@ -15,6 +15,7 @@ import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
 import dev.italopaulino.droidtunes.core.testing.fixtures.songs
+import dev.italopaulino.droidtunes.feature.album.domain.usecase.GetAlbumWithSongsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -31,12 +32,14 @@ import org.junit.Test
 class AlbumViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var fakeRepository: FakeAlbumRepository
+    private lateinit var getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase
     private lateinit var viewModel: AlbumViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         fakeRepository = FakeAlbumRepository()
+        getAlbumWithSongsUseCase = GetAlbumWithSongsUseCase(fakeRepository)
         viewModel = createViewModel()
     }
 
@@ -47,6 +50,7 @@ class AlbumViewModelTest {
 
     private fun createViewModel(collectionId: Long = 1L): AlbumViewModel =
         AlbumViewModel(
+            getAlbumWithSongsUseCase = getAlbumWithSongsUseCase,
             albumRepository = fakeRepository,
             savedStateHandle = SavedStateHandle(mapOf("collectionId" to collectionId)),
         )

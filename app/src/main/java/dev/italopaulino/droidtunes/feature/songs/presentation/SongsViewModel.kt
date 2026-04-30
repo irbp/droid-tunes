@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Error
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.onFailure
 import dev.italopaulino.droidtunes.core.domain.onSuccess
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedResult
 import dev.italopaulino.droidtunes.core.presentation.UiText
 import dev.italopaulino.droidtunes.core.presentation.toUiText
 import dev.italopaulino.droidtunes.feature.songs.domain.SongsError
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.feature.songs.domain.repository.SongRepository
 import dev.italopaulino.droidtunes.feature.songs.domain.usecase.SearchSongsUseCase
 import kotlinx.coroutines.Job

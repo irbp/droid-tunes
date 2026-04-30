@@ -6,8 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dev.italopaulino.droidtunes.core.domain.onFailure
 import dev.italopaulino.droidtunes.core.domain.onSuccess
-import dev.italopaulino.droidtunes.core.domain.repository.AlbumRepository
 import dev.italopaulino.droidtunes.core.presentation.toUiText
+import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
+import dev.italopaulino.droidtunes.feature.album.domain.usecase.GetAlbumWithSongsUseCase
 import dev.italopaulino.droidtunes.feature.album.navigation.AlbumRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AlbumViewModel(
+    private val getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase,
     private val albumRepository: AlbumRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -33,8 +35,7 @@ class AlbumViewModel(
 
     init {
         viewModelScope.launch {
-            albumRepository
-                .getAlbumWithSongs(collectionId)
+            getAlbumWithSongsUseCase(collectionId)
                 .collect { albumWithSongs ->
                     _state.update {
                         it.copy(

@@ -1,9 +1,9 @@
 package dev.italopaulino.droidtunes.feature.player.domain.usecase
 
-import dev.italopaulino.droidtunes.core.domain.model.Album
-import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.core.domain.repository.AlbumRepository
+import dev.italopaulino.droidtunes.feature.album.domain.model.Album
+import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.feature.songs.domain.repository.SongRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest

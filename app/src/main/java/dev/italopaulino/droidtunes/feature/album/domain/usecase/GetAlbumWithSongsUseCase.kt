@@ -1,7 +1,7 @@
-package dev.italopaulino.droidtunes.core.domain.usecase
+package dev.italopaulino.droidtunes.feature.album.domain.usecase
 
-import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.core.domain.repository.AlbumRepository
+import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
 import kotlinx.coroutines.flow.Flow
 
 class GetAlbumWithSongsUseCase(

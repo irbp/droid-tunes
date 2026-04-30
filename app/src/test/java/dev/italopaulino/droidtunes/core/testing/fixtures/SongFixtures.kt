@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.core.testing.fixtures
 
-import dev.italopaulino.droidtunes.core.domain.model.Song
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 
 fun aSong(
     trackId: Long = 1L,

@@ -31,14 +31,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.italopaulino.droidtunes.R
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.ui.theme.Gray
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreOptionsBottomSheet(
-    song: Song,
+    trackName: String,
+    artistName: String,
     onDismiss: () -> Unit,
     onViewAlbumClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -75,7 +75,7 @@ fun MoreOptionsBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = song.trackName,
+                text = trackName,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontSize = 18.sp,
@@ -87,7 +87,7 @@ fun MoreOptionsBottomSheet(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = song.artistName,
+                text = artistName,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 14.sp,

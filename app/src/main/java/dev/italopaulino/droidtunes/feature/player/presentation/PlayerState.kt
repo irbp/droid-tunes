@@ -1,8 +1,8 @@
 package dev.italopaulino.droidtunes.feature.player.presentation
 
-import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 
 data class PlayerState(
     val albumWithSongs: AlbumWithSongs? = null,

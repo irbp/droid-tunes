@@ -1,8 +1,8 @@
 package dev.italopaulino.droidtunes.feature.album.data.mapper
 
-import dev.italopaulino.droidtunes.core.domain.model.Album
 import dev.italopaulino.droidtunes.feature.album.data.local.AlbumEntity
 import dev.italopaulino.droidtunes.feature.album.data.remote.AlbumDto
+import dev.italopaulino.droidtunes.feature.album.domain.model.Album
 
 fun AlbumDto.toAlbum(): Album {
     val artworkSmall = artworkUrlSmall.orEmpty()

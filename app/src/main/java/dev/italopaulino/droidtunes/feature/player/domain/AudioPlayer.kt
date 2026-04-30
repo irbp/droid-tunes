@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.feature.player.domain
 
-import dev.italopaulino.droidtunes.core.domain.model.Song
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import kotlinx.coroutines.flow.Flow
 
 interface AudioPlayer {

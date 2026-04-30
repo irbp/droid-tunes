@@ -61,9 +61,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.designsystem.component.MoreOptionsBottomSheet
 import dev.italopaulino.droidtunes.core.designsystem.component.PlaceholderMessage
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.feature.songs.presentation.components.SongItem
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import kotlinx.coroutines.launch
@@ -209,7 +209,8 @@ fun SongsScreen(
 
         state.selectedSong?.let { song ->
             MoreOptionsBottomSheet(
-                song = song,
+                trackName = song.trackName,
+                artistName = song.artistName,
                 onDismiss = { onAction(SongsAction.OnDismissBottomSheet) },
                 onViewAlbumClick = {
                     onAction(SongsAction.OnDismissBottomSheet)

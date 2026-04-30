@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.feature.songs.presentation
 
-import dev.italopaulino.droidtunes.core.domain.model.Song
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 
 sealed interface SongsAction {
     data object OnSearchIconClick : SongsAction

@@ -1,8 +1,8 @@
 package dev.italopaulino.droidtunes.feature.player.testing.fakes
 
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayer
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayerState
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

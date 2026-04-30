@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.domain.model
+package dev.italopaulino.droidtunes.feature.album.domain.model
 
 data class Album(
     val collectionId: Long,

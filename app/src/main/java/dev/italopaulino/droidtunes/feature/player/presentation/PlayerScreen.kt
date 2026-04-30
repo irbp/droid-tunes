@@ -56,10 +56,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
 import dev.italopaulino.droidtunes.core.designsystem.component.MoreOptionsBottomSheet
-import dev.italopaulino.droidtunes.core.domain.model.Album
-import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.formatDuration
+import dev.italopaulino.droidtunes.feature.album.domain.model.Album
+import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import dev.italopaulino.droidtunes.ui.theme.SurfaceDark
 import org.koin.androidx.compose.koinViewModel
@@ -166,7 +166,8 @@ fun PlayerScreen(
     state.currentSong?.let { song ->
         if (state.isMoreOptionsVisible) {
             MoreOptionsBottomSheet(
-                song = song,
+                trackName = song.trackName,
+                artistName = song.artistName,
                 onDismiss = { onAction(PlayerAction.OnDismissBottomSheet) },
                 onViewAlbumClick = {
                     onAction(PlayerAction.OnDismissBottomSheet)

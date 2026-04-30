@@ -51,11 +51,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
 import dev.italopaulino.droidtunes.core.designsystem.component.PlaceholderMessage
-import dev.italopaulino.droidtunes.core.domain.model.Album
-import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
+import dev.italopaulino.droidtunes.feature.album.domain.model.Album
+import dev.italopaulino.droidtunes.feature.album.domain.model.AlbumWithSongs
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel

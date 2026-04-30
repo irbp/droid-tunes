@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import dev.italopaulino.droidtunes.core.domain.model.Song
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 
 fun Song.toMediaItem(): MediaItem =
     MediaItem

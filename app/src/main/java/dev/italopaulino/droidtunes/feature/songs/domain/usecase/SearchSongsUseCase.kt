@@ -3,10 +3,10 @@ package dev.italopaulino.droidtunes.feature.songs.domain.usecase
 import dev.italopaulino.droidtunes.core.domain.Error
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.map
-import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedResult
 import dev.italopaulino.droidtunes.core.domain.pagination.Paginator
 import dev.italopaulino.droidtunes.feature.songs.domain.SongsError
+import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
 import dev.italopaulino.droidtunes.feature.songs.domain.repository.SongRepository
 
 class SearchSongsUseCase(

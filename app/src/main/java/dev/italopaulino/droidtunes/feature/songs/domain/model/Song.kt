@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.domain.model
+package dev.italopaulino.droidtunes.feature.songs.domain.model
 
 data class Song(
     val trackId: Long,

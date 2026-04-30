@@ -11,6 +11,7 @@ import dev.italopaulino.droidtunes.feature.songs.data.repository.OfflineFirstSon
 import dev.italopaulino.droidtunes.feature.songs.domain.repository.SongRepository
 import dev.italopaulino.droidtunes.feature.songs.domain.usecase.SearchSongsUseCase
 import dev.italopaulino.droidtunes.feature.songs.presentation.SongsViewModel
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
@@ -22,6 +23,6 @@ val songsFeatureModule = module {
     singleOf(::KtorSongRemoteDataSource) bind SongRemoteDataSource::class
     singleOf(::RoomSongLocalDataSource) bind SongLocalDataSource::class
     singleOf(::OfflineFirstSongRepository) bind SongRepository::class
-    singleOf(::SearchSongsUseCase)
+    factoryOf(::SearchSongsUseCase)
     viewModelOf(::SongsViewModel)
 }
