@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,12 @@ plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
     alias(libs.plugins.room)
+}
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
 
 android {
@@ -28,10 +36,26 @@ android {
         buildConfigField("String", "BASE_URL", "\"https://itunes.apple.com\"")
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile =
+                rootProject.file(
+                    keystoreProperties.getProperty(
+                        "STORE_FILE",
+                        "app/keystore/droidtunes-release.keystore",
+                    ),
+                )
+            storePassword = keystoreProperties.getProperty("STORE_PASSWORD", "")
+            keyAlias = keystoreProperties.getProperty("KEY_ALIAS", "")
+            keyPassword = keystoreProperties.getProperty("KEY_PASSWORD", "")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
