@@ -186,7 +186,7 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `search error emits snackbar event`() =
+    fun `search initial error shows offline placeholder`() =
         runTest {
             // Given
             givenSearchFails(DataError.Network.SERVER_ERROR)
@@ -196,10 +196,32 @@ class SearchViewModelTest {
             advanceTimeBy(350)
 
             // Then
-            val event = viewModel.events.first()
-            val snackbar = event as SearchEvent.ShowSnackbar
-            val message = snackbar.message as UiText.StringResource
-            assertThat(message.id).isEqualTo(R.string.error_server)
+            viewModel.state.test {
+                val state = awaitItem()
+                assertThat(state.isNetworkErrorPlaceholder).isTrue()
+                assertThat(state.hasMorePages).isFalse()
+            }
+        }
+
+    @Test
+    fun `search success after error clears offline placeholder`() =
+        runTest {
+            // Given
+            givenSearchFails(DataError.Network.SERVER_ERROR)
+            viewModel.onAction(SearchAction.OnQueryChange("query"))
+            advanceTimeBy(350)
+            givenSearchReturns(count = 20, total = 20)
+
+            // When
+            viewModel.onAction(SearchAction.OnQueryChange("new query"))
+            advanceTimeBy(350)
+
+            // Then
+            viewModel.state.test {
+                val state = awaitItem()
+                assertThat(state.isNetworkErrorPlaceholder).isFalse()
+                assertThat(state.songs).isNotEmpty()
+            }
         }
 
     // endregion
@@ -248,6 +270,8 @@ class SearchViewModelTest {
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(20)
+                assertThat(state.hasMorePages).isFalse()
+                assertThat(state.isNetworkErrorPlaceholder).isFalse()
             }
         }
 
@@ -452,7 +476,7 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `refresh error emits snackbar and keeps previous list`() =
+    fun `refresh error shows offline placeholder`() =
         runTest {
             // Given
             givenSearchReturns(count = 20, total = 20)
@@ -465,14 +489,11 @@ class SearchViewModelTest {
             advanceTimeBy(350)
 
             // Then
-            val event = viewModel.events.first()
-            val snackbar = event as SearchEvent.ShowSnackbar
-            val message = snackbar.message as UiText.StringResource
-            assertThat(message.id).isEqualTo(R.string.error_server)
-
             viewModel.state.test {
                 val state = awaitItem()
                 assertThat(state.songs.size).isEqualTo(20)
+                assertThat(state.isNetworkErrorPlaceholder).isTrue()
+                assertThat(state.hasMorePages).isFalse()
             }
         }
 

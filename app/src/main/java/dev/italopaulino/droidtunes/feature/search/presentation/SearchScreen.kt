@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.designsystem.component.MoreOptionsBottomSheet
+import dev.italopaulino.droidtunes.core.designsystem.component.PlaceholderMessage
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.ObserveAsEvents
 import dev.italopaulino.droidtunes.core.presentation.UiText
@@ -149,7 +152,12 @@ fun SearchScreen(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.imePadding(),
+                )
+            },
             topBar = {
                 SearchToolbar(
                     isSearchActive = state.isSearchActive,
@@ -338,6 +346,14 @@ private fun SearchContent(
             }
         }
 
+        state.isNetworkErrorPlaceholder -> {
+            PlaceholderMessage(
+                imageVector = Icons.Outlined.CloudOff,
+                text = stringResource(R.string.search_offline_placeholder),
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         state.isEmptyState -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -359,28 +375,6 @@ private fun SearchContent(
                 onMoreOptionsClick = onMoreOptionsClick,
             )
         }
-    }
-}
-
-@Composable
-private fun EmptyRecentlyPlayedPlaceholder(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.History,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.search_empty_recently_played),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
     }
 }
 
@@ -428,7 +422,9 @@ private fun SongList(
 
                 else -> {
                     item(key = "empty_recently_played") {
-                        EmptyRecentlyPlayedPlaceholder(
+                        PlaceholderMessage(
+                            imageVector = Icons.Outlined.History,
+                            text = stringResource(R.string.search_empty_recently_played),
                             modifier = Modifier.fillParentMaxSize(),
                         )
                     }

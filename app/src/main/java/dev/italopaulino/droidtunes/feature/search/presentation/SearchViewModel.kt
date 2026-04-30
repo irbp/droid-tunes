@@ -102,6 +102,7 @@ class SearchViewModel(
                 hasMorePages = false,
                 isLoading = false,
                 isLoadingMore = false,
+                isNetworkErrorPlaceholder = false,
             )
         }
     }
@@ -118,6 +119,7 @@ class SearchViewModel(
                 isLoading = false,
                 isLoadingMore = false,
                 isEmptyState = false,
+                isNetworkErrorPlaceholder = false,
                 error = null,
             )
         }
@@ -154,8 +156,10 @@ class SearchViewModel(
         searchSongsUseCase(query = query, offset = offset)
             .onSuccess { handleSearchSuccess(it, offset) }
             .onFailure {
-                val event = handleSearchError(it)
-                _events.send(event)
+                val event = handleSearchError(it, offset)
+                if (event != null) {
+                    _events.send(event)
+                }
             }
     }
 
@@ -166,11 +170,18 @@ class SearchViewModel(
                     isLoading = true,
                     hasMorePages = false,
                     isEmptyState = false,
+                    isNetworkErrorPlaceholder = false,
                     error = null,
                 )
             }
         } else {
-            _state.update { it.copy(isLoadingMore = true, error = null) }
+            _state.update {
+                it.copy(
+                    isLoadingMore = true,
+                    isNetworkErrorPlaceholder = false,
+                    error = null,
+                )
+            }
         }
     }
 
@@ -187,18 +198,27 @@ class SearchViewModel(
                 isLoading = false,
                 isLoadingMore = false,
                 isEmptyState = newSongs.isEmpty(),
+                isNetworkErrorPlaceholder = false,
                 error = null,
             )
         }
     }
 
-    private fun handleSearchError(error: Error): SearchEvent {
+    private fun handleSearchError(
+        error: Error,
+        offset: Int,
+    ): SearchEvent? {
         _state.update {
             it.copy(
                 isLoading = false,
                 isLoadingMore = false,
+                hasMorePages = false,
+                isNetworkErrorPlaceholder = offset == 0,
                 error = null,
             )
+        }
+        if (offset == 0) {
+            return null
         }
         val message = when (error) {
             is DataError -> error.toUiText()
