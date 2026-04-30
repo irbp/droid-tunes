@@ -21,10 +21,11 @@ assertk = "0.28.1"
 detekt = "1.23.8"
 detekt-compose = "0.4.10"
 konsist = "0.17.1"
-navigationCompose = "2.9.0"
+navigationCompose = "2.9.8"
 lifecycleRuntimeCompose = "2.10.0"
 coil = "3.4.0"
 media3 = "1.10.0"
+splashscreen = "1.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -74,6 +75,7 @@ room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
