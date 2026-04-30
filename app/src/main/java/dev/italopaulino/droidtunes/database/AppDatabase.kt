@@ -15,8 +15,8 @@ import dev.italopaulino.droidtunes.feature.search.data.local.SongQueryDao
         SongQueryEntity::class,
         AlbumEntity::class,
     ],
-    version = 5,
-    exportSchema = false,
+    version = 1,
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun songDao(): SongDao

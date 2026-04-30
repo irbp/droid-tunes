@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -29,7 +30,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -50,6 +53,19 @@ android {
             isReturnDefaultValues = true
         }
     }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    config.setFrom(file("$rootDir/detekt.yml"))
+    autoCorrect = false
+    ignoreFailures = false
+    basePath = projectDir.absolutePath
 }
 
 dependencies {
@@ -111,13 +127,4 @@ dependencies {
 
     detektPlugins(libs.detekt.compose)
     testImplementation(libs.konsist)
-}
-
-detekt {
-    buildUponDefaultConfig = true
-    allRules = false
-    config.setFrom(file("$rootDir/detekt.yml"))
-    autoCorrect = false
-    ignoreFailures = false
-    basePath = projectDir.absolutePath
 }
