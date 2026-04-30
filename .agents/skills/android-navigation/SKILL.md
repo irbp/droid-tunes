@@ -9,7 +9,7 @@ description: |
 ## Principles
  
 - **Type-safe navigation** with `@Serializable` route objects (KotlinX Serialization).
-- **One nav graph per feature**, defined in the feature's `presentation` package.
+- **One nav graph per feature**, defined in the feature's `navigation` package.
 - Feature nav graphs are assembled in `:app`.
 - Navigation **within** a feature uses a `NavController` passed into the feature nav graph.
 - Feature-to-feature navigation uses **callbacks**, keeping features decoupled.
@@ -18,10 +18,10 @@ description: |
  
 ## Route Objects
  
-Define routes as `@Serializable` objects or data classes in the feature's `presentation` package:
+Define routes as `@Serializable` objects or data classes in the feature's `navigation` package:
  
 ```kotlin
-// feature.notes.presentation
+// feature.notes.navigation
 @Serializable data object NoteListRoute
 @Serializable data class NoteDetailRoute(val noteId: String)
 ```
@@ -35,7 +35,7 @@ Use `data object` for screens with no parameters, `data class` for screens with 
 Each feature exposes a `NavGraphBuilder` extension function:
  
 ```kotlin
-// feature.notes.presentation
+// feature.notes.navigation
 fun NavGraphBuilder.notesGraph(
     navController: NavController,
     onNavigateToEditor: (String) -> Unit  // callback for cross-feature navigation
@@ -110,7 +110,7 @@ Avoid passing complex objects via navigation — pass IDs and load data in the d
  
 ## Checklist: Adding Navigation to a New Feature
  
-- [ ] Define `@Serializable` route objects for each screen in `feature.<name>.presentation`
+- [ ] Define `@Serializable` route objects for each screen in `feature.<name>.navigation`
 - [ ] Add feature nav graph function (`NavGraphBuilder.<feature>Graph(...)`)
 - [ ] Pass `NavController` for intra-feature navigation
 - [ ] Expose cross-feature destinations as lambda callbacks (not direct route imports)

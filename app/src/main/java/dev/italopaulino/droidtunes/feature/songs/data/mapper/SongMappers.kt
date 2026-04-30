@@ -1,8 +1,8 @@
 package dev.italopaulino.droidtunes.feature.songs.data.mapper
 
 import dev.italopaulino.droidtunes.core.domain.model.Song
-import dev.italopaulino.droidtunes.feature.songs.data.dto.SongDto
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.local.SongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.remote.SongDto
 
 fun SongDto.toSong(): Song {
     val artworkSmall = artworkUrlSmall.orEmpty()

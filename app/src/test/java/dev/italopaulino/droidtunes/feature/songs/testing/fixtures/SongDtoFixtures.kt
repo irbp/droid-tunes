@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.feature.songs.testing.fixtures
 
-import dev.italopaulino.droidtunes.feature.songs.data.dto.SongDto
+import dev.italopaulino.droidtunes.feature.songs.data.remote.SongDto
 
 fun aSongDto(
     trackId: Long = 1L,

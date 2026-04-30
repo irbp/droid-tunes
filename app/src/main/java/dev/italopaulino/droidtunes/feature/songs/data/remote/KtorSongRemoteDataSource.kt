@@ -6,8 +6,6 @@ import dev.italopaulino.droidtunes.core.domain.map
 import dev.italopaulino.droidtunes.core.domain.pagination.PaginatedData
 import dev.italopaulino.droidtunes.core.network.NetworkClient
 import dev.italopaulino.droidtunes.core.network.get
-import dev.italopaulino.droidtunes.feature.songs.data.dto.SearchResponseDto
-import dev.italopaulino.droidtunes.feature.songs.data.dto.SongDto
 
 class KtorSongRemoteDataSource(
     private val networkClient: NetworkClient,

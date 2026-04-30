@@ -2,7 +2,6 @@ package dev.italopaulino.droidtunes.feature.songs.data.local
 
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
 import kotlinx.coroutines.flow.Flow
 
 interface SongLocalDataSource {

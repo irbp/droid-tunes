@@ -5,10 +5,10 @@ import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.domain.model.Album
 import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
-import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
+import dev.italopaulino.droidtunes.feature.album.data.local.AlbumEntity
 import dev.italopaulino.droidtunes.feature.album.data.local.AlbumLocalDataSource
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.local.SongEntity
 import dev.italopaulino.droidtunes.feature.songs.data.mapper.toSong
 import dev.italopaulino.droidtunes.feature.songs.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.Flow

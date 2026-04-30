@@ -4,9 +4,7 @@ import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.core.network.NetworkClient
 import dev.italopaulino.droidtunes.core.network.get
-import dev.italopaulino.droidtunes.feature.album.data.dto.AlbumDto
-import dev.italopaulino.droidtunes.feature.album.data.dto.LookupResponseDto
-import dev.italopaulino.droidtunes.feature.songs.data.dto.SongDto
+import dev.italopaulino.droidtunes.feature.songs.data.remote.SongDto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonPrimitive
 

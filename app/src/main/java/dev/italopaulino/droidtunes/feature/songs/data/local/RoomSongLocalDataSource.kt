@@ -5,8 +5,6 @@ import android.util.Log
 import dev.italopaulino.droidtunes.core.domain.DataError
 import dev.italopaulino.droidtunes.core.domain.EmptyResult
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongQueryEntity
 import kotlinx.coroutines.flow.Flow
 
 private const val TAG = "RoomSongLocalDataSource"

@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.feature.album.data.dto
+package dev.italopaulino.droidtunes.feature.album.data.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

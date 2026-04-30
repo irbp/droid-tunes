@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.feature.songs.testing.fixtures
 
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.local.SongEntity
 
 fun aSongEntity(
     trackId: Long = 1L,

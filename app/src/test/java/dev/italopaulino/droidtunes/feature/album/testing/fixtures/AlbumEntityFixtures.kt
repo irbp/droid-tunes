@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.feature.album.testing.fixtures
 
-import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
+import dev.italopaulino.droidtunes.feature.album.data.local.AlbumEntity
 
 fun anAlbumEntity(
     collectionId: Long = 1L,

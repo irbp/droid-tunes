@@ -1,6 +1,6 @@
 package dev.italopaulino.droidtunes.feature.album.testing.fixtures
 
-import dev.italopaulino.droidtunes.feature.album.data.dto.AlbumDto
+import dev.italopaulino.droidtunes.feature.album.data.remote.AlbumDto
 
 fun anAlbumDto(
     collectionId: Long = 1L,

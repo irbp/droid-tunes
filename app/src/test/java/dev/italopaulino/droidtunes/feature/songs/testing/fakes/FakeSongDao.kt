@@ -1,8 +1,8 @@
 package dev.italopaulino.droidtunes.feature.songs.testing.fakes
 
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongQueryEntity
 import dev.italopaulino.droidtunes.feature.songs.data.local.SongDao
+import dev.italopaulino.droidtunes.feature.songs.data.local.SongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.local.SongQueryEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

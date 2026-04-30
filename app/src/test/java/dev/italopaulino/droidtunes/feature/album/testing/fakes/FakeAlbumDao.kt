@@ -1,7 +1,7 @@
 package dev.italopaulino.droidtunes.feature.album.testing.fakes
 
-import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
 import dev.italopaulino.droidtunes.feature.album.data.local.AlbumDao
+import dev.italopaulino.droidtunes.feature.album.data.local.AlbumEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

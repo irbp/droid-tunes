@@ -6,7 +6,6 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import dev.italopaulino.droidtunes.core.domain.Result
-import dev.italopaulino.droidtunes.feature.songs.data.entity.SongQueryEntity
 import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongDao
 import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongQueryDao
 import dev.italopaulino.droidtunes.feature.songs.testing.fixtures.aSongEntity

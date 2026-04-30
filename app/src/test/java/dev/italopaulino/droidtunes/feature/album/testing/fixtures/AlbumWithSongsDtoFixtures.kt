@@ -1,7 +1,7 @@
 package dev.italopaulino.droidtunes.feature.album.testing.fixtures
 
-import dev.italopaulino.droidtunes.feature.album.data.dto.AlbumDto
-import dev.italopaulino.droidtunes.feature.songs.data.dto.SongDto
+import dev.italopaulino.droidtunes.feature.album.data.remote.AlbumDto
+import dev.italopaulino.droidtunes.feature.songs.data.remote.SongDto
 import dev.italopaulino.droidtunes.feature.songs.testing.fixtures.aSongDto
 
 fun anAlbumWithSongsDto(

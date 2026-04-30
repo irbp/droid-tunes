@@ -39,7 +39,9 @@ interface NoteLocalDataSource {
 
 ## Data Layer Contracts
 
-- Contains: data source **interfaces** and their implementations, DTOs, Room entities, DAOs, mappers.
+- Contains: data source **interfaces** and their implementations, mappers, repositories.
+- DTOs live in `feature.<name>.data.remote`.
+- Room entities and DAOs live in `feature.<name>.data.local`.
 - Data source interfaces are defined here so the repository can depend on abstractions, while still keeping the `data` layer as an internal detail of the application.
 - Repository implementations also live here and consume data sources.
  
@@ -214,7 +216,7 @@ This pattern is optional — apply it when the project requires offline support.
 - [ ] Define domain model(s) in `feature.<name>.domain`
 - [ ] Define **repository interface** in `feature.<name>.domain`
 - [ ] Define feature-specific error type(s) in `feature.<name>.domain` (implement `Error`) — see **android-error-handling** skill
-- [ ] Define DTOs and Room entities in `feature.<name>.data`
+- [ ] Define DTOs in `feature.<name>.data.remote`, Room entities and DAOs in `feature.<name>.data.local`
 - [ ] Write mappers as extension functions in `feature.<name>.data`
 - [ ] Define **data source interface(s)** in `feature.<name>.data`
 - [ ] Implement data source(s) in `feature.<name>.data`, named for what makes it unique

@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.feature.songs.data.entity
+package dev.italopaulino.droidtunes.feature.songs.data.local
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
