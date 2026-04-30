@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.cache
+package dev.italopaulino.droidtunes.cache
 
 import android.content.Context
 import androidx.media3.database.StandaloneDatabaseProvider

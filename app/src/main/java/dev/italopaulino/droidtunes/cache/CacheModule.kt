@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.core.cache
+package dev.italopaulino.droidtunes.cache
 
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
