@@ -84,6 +84,8 @@ The project already contains the base setup: Koin `Application` class, `HttpClie
 
 Each feature's `data` and `presentation` layers are independent and must not import from other `feature.*` packages. The `domain` layer may be imported across features.
 
+Each feature must expose **exactly one** DI module, declared in a `di` package at the feature root (e.g. `feature.songs.di.songsFeatureModule`). This single module aggregates all dependency declarations for the feature — data sources, repositories, use cases, and ViewModels. No intermediate layer modules are allowed inside a feature.
+
 - `feature.splash` — Splash screen.
 - `feature.search` — iTunes search, paginated list, offline-first cache, pull-to-refresh, "recently played" on home.
 - `feature.player` — ExoPlayer integration, timeline, controls (play/pause, forward, backward, optional seek). Depends on `feature.search.domain` for play-history tracking.

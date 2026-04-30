@@ -8,9 +8,10 @@ description: |
  
 ## Principles
  
-- One Koin module per feature layer — create it only if there are dependencies to provide.
-- Modules are assembled in `:app`, never in feature packages themselves.
-- In Compose root composables, always inject ViewModels via `koinViewModel()`.
+ - Each feature declares **exactly one** Koin module in its `di` package, aggregating all data and presentation dependencies.
+ - Core modules (`cache`, `network`, `database`) remain explicit in `:app`.
+ - No intermediate layer modules are allowed inside a feature.
+ - In Compose root composables, always inject ViewModels via `koinViewModel()`.
  
 ---
  
@@ -18,29 +19,24 @@ description: |
 
 Prefer the constructor-reference overloads (`singleOf`, `viewModelOf`, `factoryOf`) — they are more concise and let Koin resolve parameters automatically. Only fall back to the lambda overloads (`single { ... }`, `viewModel { ... }`, `factory { ... }`) when constructor injection alone is not enough, e.g. when you need to call a factory method, pass a named/qualified dependency, or do post-construction setup.
 
-### Data layer module
+### Feature module (single module per feature)
 
 ```kotlin
-// feature.notes.data
-val notesDataModule = module {
+// feature.notes.di
+val notesFeatureModule = module {
+    // data
     singleOf(::RoomNoteRepository) { bind<NoteRepository>() }
-}
-```
 
-### Presentation layer module
-
-```kotlin
-// feature.notes.presentation
-val notesPresentationModule = module {
+    // presentation
     viewModelOf(::NoteListViewModel)
     viewModelOf(::NoteDetailViewModel)
 }
 ```
 
-### Core data module (example)
+### Core module (example)
 
 ```kotlin
-// core.data
+// core.di
 val coreDataModule = module {
     // singleOf works when the class has a single injectable constructor
     singleOf(::SessionPreferences)
@@ -55,28 +51,26 @@ val coreDataModule = module {
  
 ## Assembly in `:app`
  
-Register all modules in the `Application` class:
+ Register all modules in the `Application` class:
  
-```kotlin
-class App : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        startKoin {
-            androidContext(this@App)
-            modules(
-                // core
-                coreDataModule,
-                // features
-                notesDataModule,
-                notesPresentationModule,
-                authDataModule,
-                authPresentationModule,
-                // ...
-            )
-        }
-    }
-}
-```
+ ```kotlin
+ class App : Application() {
+     override fun onCreate() {
+         super.onCreate()
+         startKoin {
+             androidContext(this@App)
+             modules(
+                 // core
+                 coreDataModule,
+                 // features (single module per feature)
+                 notesFeatureModule,
+                 authFeatureModule,
+                 // ...
+             )
+         }
+     }
+ }
+ ```
  
 ---
  
@@ -110,16 +104,16 @@ Use the `*Of` constructor-reference form by default. Only use the lambda form wh
  
 ## Naming Conventions
  
-| Thing | Convention | Example |
-|---|---|---|
-| Koin module | `<feature><Layer>Module` | `notesDataModule`, `notesPresentationModule` |
+ | Thing | Convention | Example |
+ |---|---|---|
+ | Feature Koin module | `<feature>FeatureModule` | `notesFeatureModule`, `authFeatureModule` |
+ | Core Koin module | `<layer>Module` | `networkModule`, `databaseModule` |
  
 ---
  
 ## Checklist: Adding DI for a New Feature
  
-- [ ] Define `val <feature>DataModule = module { ... }` in `feature.<name>.data`
-- [ ] Define `val <feature>PresentationModule = module { ... }` in `feature.<name>.presentation`
-- [ ] Register both modules in `:app`'s `startKoin { modules(...) }`
-- [ ] Use `koinViewModel()` in all Root composables
+ - [ ] Define a single `val <feature>FeatureModule = module { ... }` in `feature.<name>.di`, including all data and presentation dependencies
+ - [ ] Register the `<feature>FeatureModule` in `:app`'s `startKoin { modules(...) }`
+ - [ ] Use `koinViewModel()` in all Root composables
  
