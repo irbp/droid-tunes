@@ -1,8 +1,9 @@
-package dev.italopaulino.droidtunes.feature.songs.presentation
+package dev.italopaulino.droidtunes.feature.songs.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import dev.italopaulino.droidtunes.feature.songs.presentation.SongsRoot
 
 fun NavGraphBuilder.songsGraph(
     onNavigateToPlayer: (Long, Long) -> Unit,

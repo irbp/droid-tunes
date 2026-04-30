@@ -1,4 +1,4 @@
-package dev.italopaulino.droidtunes.feature.songs.presentation
+package dev.italopaulino.droidtunes.feature.songs.navigation
 
 import kotlinx.serialization.Serializable
 

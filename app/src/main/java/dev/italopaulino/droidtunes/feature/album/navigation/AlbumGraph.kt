@@ -1,7 +1,8 @@
-package dev.italopaulino.droidtunes.feature.album.presentation
+package dev.italopaulino.droidtunes.feature.album.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import dev.italopaulino.droidtunes.feature.album.presentation.AlbumRoot
 
 fun NavGraphBuilder.albumGraph(
     onNavigateBack: () -> Unit,

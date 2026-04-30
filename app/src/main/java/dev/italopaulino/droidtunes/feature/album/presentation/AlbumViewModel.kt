@@ -8,6 +8,7 @@ import dev.italopaulino.droidtunes.core.domain.onFailure
 import dev.italopaulino.droidtunes.core.domain.onSuccess
 import dev.italopaulino.droidtunes.core.domain.repository.AlbumRepository
 import dev.italopaulino.droidtunes.core.presentation.toUiText
+import dev.italopaulino.droidtunes.feature.album.navigation.AlbumRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
