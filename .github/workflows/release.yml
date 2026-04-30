@@ -33,17 +33,23 @@ jobs:
         run: chmod +x gradlew
 
       - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           mkdir -p app/keystore
-          printf '%s' '${{ secrets.KEYSTORE_BASE64 }}' | base64 -d > app/keystore/droidtunes-release.keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > app/keystore/droidtunes-release.keystore
 
       - name: Create keystore.properties
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS_VALUE: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cat > keystore.properties <<EOF
           STORE_FILE=app/keystore/droidtunes-release.keystore
-          STORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS=${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD=$STORE_PASSWORD
+          KEY_ALIAS=$KEY_ALIAS_VALUE
+          KEY_PASSWORD=$KEY_PASSWORD
           EOF
 
       - name: Build release APK
