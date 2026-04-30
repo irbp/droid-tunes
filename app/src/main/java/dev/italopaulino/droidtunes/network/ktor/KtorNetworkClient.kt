@@ -31,7 +31,6 @@ private const val TAG = "KtorNetworkClient"
 class KtorNetworkClient(
     private val httpClient: HttpClient,
 ) : NetworkClient {
-    @Suppress("UNCHECKED_CAST")
     override suspend fun <T> execute(
         method: HttpMethod,
         route: String,
@@ -76,7 +75,6 @@ class KtorNetworkClient(
             Result.Error(DataError.Network.UNKNOWN)
         }
 
-    @Suppress("UNCHECKED_CAST")
     private suspend fun <T> responseToResult(
         response: HttpResponse,
         typeInfo: TypeInfo,
