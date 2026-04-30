@@ -12,8 +12,8 @@ import dev.italopaulino.droidtunes.feature.album.presentation.AlbumRoute
 import dev.italopaulino.droidtunes.feature.album.presentation.albumGraph
 import dev.italopaulino.droidtunes.feature.player.presentation.PlayerRoute
 import dev.italopaulino.droidtunes.feature.player.presentation.playerGraph
-import dev.italopaulino.droidtunes.feature.search.presentation.SearchGraphRoute
-import dev.italopaulino.droidtunes.feature.search.presentation.searchGraph
+import dev.italopaulino.droidtunes.feature.songs.presentation.SongsGraphRoute
+import dev.italopaulino.droidtunes.feature.songs.presentation.songsGraph
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
 import org.koin.compose.KoinApplication
 import org.koin.dsl.koinConfiguration
@@ -40,7 +40,7 @@ fun App(modifier: Modifier = Modifier) {
 
             NavHost(
                 navController = navController,
-                startDestination = SearchGraphRoute,
+                startDestination = SongsGraphRoute,
                 modifier = modifier,
                 enterTransition = {
                     slideIntoContainer(
@@ -67,7 +67,7 @@ fun App(modifier: Modifier = Modifier) {
                     )
                 },
             ) {
-                searchGraph(
+                songsGraph(
                     onNavigateToPlayer = { collectionId, trackId ->
                         navController.navigateToPlayer(collectionId, trackId)
                     },

@@ -18,8 +18,8 @@ import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayerState
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.player.testing.fakes.FakeAudioPlayer
-import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
-import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
+import dev.italopaulino.droidtunes.feature.songs.domain.usecase.MarkSongAsPlayedUseCase
+import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel

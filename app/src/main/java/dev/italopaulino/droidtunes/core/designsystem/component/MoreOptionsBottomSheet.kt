@@ -111,7 +111,7 @@ fun MoreOptionsBottomSheet(
             ) {
                 Icon(
                     imageVector = Icons.Filled.LibraryMusic,
-                    contentDescription = stringResource(R.string.search_cd_view_album),
+                    contentDescription = stringResource(R.string.songs_cd_view_album),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(24.dp),
                 )
@@ -119,7 +119,7 @@ fun MoreOptionsBottomSheet(
                 Spacer(modifier = Modifier.width(16.dp))
 
                 Text(
-                    text = stringResource(R.string.search_view_album),
+                    text = stringResource(R.string.songs_view_album),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 16.sp,

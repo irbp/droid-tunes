@@ -16,7 +16,7 @@ import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumLocalDat
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumRemoteDataSource
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumDto
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumWithSongsDto
-import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongDto
+import dev.italopaulino.droidtunes.feature.songs.testing.fixtures.aSongDto
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test

@@ -8,9 +8,9 @@ import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.feature.album.data.entity.AlbumEntity
 import dev.italopaulino.droidtunes.feature.album.data.local.AlbumLocalDataSource
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
-import dev.italopaulino.droidtunes.feature.search.data.entity.SongEntity
-import dev.italopaulino.droidtunes.feature.search.data.mapper.toSong
-import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.entity.SongEntity
+import dev.italopaulino.droidtunes.feature.songs.data.mapper.toSong
+import dev.italopaulino.droidtunes.feature.songs.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

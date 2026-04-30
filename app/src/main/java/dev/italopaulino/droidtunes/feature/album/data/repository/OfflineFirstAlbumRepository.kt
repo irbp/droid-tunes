@@ -11,8 +11,8 @@ import dev.italopaulino.droidtunes.feature.album.data.local.AlbumLocalDataSource
 import dev.italopaulino.droidtunes.feature.album.data.mapper.toAlbum
 import dev.italopaulino.droidtunes.feature.album.data.mapper.toEntity
 import dev.italopaulino.droidtunes.feature.album.data.remote.AlbumRemoteDataSource
-import dev.italopaulino.droidtunes.feature.search.data.mapper.toEntity
-import dev.italopaulino.droidtunes.feature.search.data.mapper.toSong
+import dev.italopaulino.droidtunes.feature.songs.data.mapper.toEntity
+import dev.italopaulino.droidtunes.feature.songs.data.mapper.toSong
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first

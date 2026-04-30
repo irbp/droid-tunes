@@ -3,18 +3,18 @@
     <string name="common_cd_album_art">Capa do álbum</string>
     <string name="common_cd_back_button">Voltar</string>
 
-    <!-- Search -->
-    <string name="search_title">Músicas</string>
-    <string name="search_hint">Buscar</string>
-    <string name="search_empty_results">Nenhuma música encontrada</string>
-    <string name="search_cd_search_icon">Buscar</string>
-    <string name="search_cd_clear_search">Limpar busca</string>
-    <string name="search_cd_more_options">Mais opções</string>
-    <string name="search_view_album">Ver álbum</string>
-    <string name="search_cd_view_album">Ver álbum</string>
-    <string name="search_empty_recently_played">Nenhuma música reproduzida recentemente</string>
-    <string name="search_offline_placeholder">Nenhum resultado encontrado. Verifique sua conexão e tente novamente.</string>
-    <string name="search_error_empty_query">A busca não pode estar vazia</string>
+    <!-- Songs -->
+    <string name="songs_title">Músicas</string>
+    <string name="songs_hint">Buscar</string>
+    <string name="songs_empty_results">Nenhuma música encontrada</string>
+    <string name="songs_cd_search_icon">Buscar</string>
+    <string name="songs_cd_clear_search">Limpar busca</string>
+    <string name="songs_cd_more_options">Mais opções</string>
+    <string name="songs_view_album">Ver álbum</string>
+    <string name="songs_cd_view_album">Ver álbum</string>
+    <string name="songs_empty_recently_played">Nenhuma música reproduzida recentemente</string>
+    <string name="songs_offline_placeholder">Nenhum resultado encontrado. Verifique sua conexão e tente novamente.</string>
+    <string name="songs_error_empty_query">A busca não pode estar vazia</string>
 
     <!-- Album -->
     <string name="album_empty_songs">Nenhuma música encontrada para este álbum</string>

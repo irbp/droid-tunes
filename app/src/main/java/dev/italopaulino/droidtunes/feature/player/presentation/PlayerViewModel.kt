@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayer
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
-import dev.italopaulino.droidtunes.feature.search.domain.usecase.MarkSongAsPlayedUseCase
+import dev.italopaulino.droidtunes.feature.songs.domain.usecase.MarkSongAsPlayedUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

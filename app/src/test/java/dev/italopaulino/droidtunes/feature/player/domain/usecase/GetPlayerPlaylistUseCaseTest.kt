@@ -10,7 +10,7 @@ import dev.italopaulino.droidtunes.core.testing.fakes.FakeAlbumRepository
 import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
-import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongRepository
+import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test

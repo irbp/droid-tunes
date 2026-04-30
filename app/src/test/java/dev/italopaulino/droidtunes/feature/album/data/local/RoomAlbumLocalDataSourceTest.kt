@@ -8,8 +8,8 @@ import assertk.assertions.isNull
 import dev.italopaulino.droidtunes.core.domain.Result
 import dev.italopaulino.droidtunes.feature.album.testing.fakes.FakeAlbumDao
 import dev.italopaulino.droidtunes.feature.album.testing.fixtures.anAlbumEntity
-import dev.italopaulino.droidtunes.feature.search.testing.fakes.FakeSongDao
-import dev.italopaulino.droidtunes.feature.search.testing.fixtures.aSongEntity
+import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongDao
+import dev.italopaulino.droidtunes.feature.songs.testing.fixtures.aSongEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before

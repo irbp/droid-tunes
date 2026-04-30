@@ -7,15 +7,15 @@ import dev.italopaulino.droidtunes.feature.album.data.di.albumModule
 import dev.italopaulino.droidtunes.feature.album.presentation.albumPresentationModule
 import dev.italopaulino.droidtunes.feature.player.data.di.playerModule
 import dev.italopaulino.droidtunes.feature.player.presentation.playerPresentationModule
-import dev.italopaulino.droidtunes.feature.search.data.di.searchModule
-import dev.italopaulino.droidtunes.feature.search.presentation.searchPresentationModule
+import dev.italopaulino.droidtunes.feature.songs.data.di.songsModule
+import dev.italopaulino.droidtunes.feature.songs.presentation.songsPresentationModule
 
 val appModule = listOf(
     cacheModule,
     networkModule,
     databaseModule,
-    searchModule,
-    searchPresentationModule,
+    songsModule,
+    songsPresentationModule,
     albumModule,
     albumPresentationModule,
     playerModule,
