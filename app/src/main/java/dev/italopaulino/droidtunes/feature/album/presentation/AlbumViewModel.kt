@@ -7,8 +7,8 @@ import androidx.navigation.toRoute
 import dev.italopaulino.droidtunes.core.domain.onFailure
 import dev.italopaulino.droidtunes.core.domain.onSuccess
 import dev.italopaulino.droidtunes.core.presentation.toUiText
-import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
 import dev.italopaulino.droidtunes.feature.album.domain.usecase.GetAlbumWithSongsUseCase
+import dev.italopaulino.droidtunes.feature.album.domain.usecase.RefreshAlbumUseCase
 import dev.italopaulino.droidtunes.feature.album.navigation.AlbumRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 
 class AlbumViewModel(
     private val getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase,
-    private val albumRepository: AlbumRepository,
+    private val refreshAlbumUseCase: RefreshAlbumUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val collectionId = savedStateHandle.toRoute<AlbumRoute>().collectionId
@@ -58,8 +58,7 @@ class AlbumViewModel(
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
             _state.update { it.copy(isRefreshing = true) }
-            albumRepository
-                .refreshAlbum(collectionId)
+            refreshAlbumUseCase(collectionId)
                 .onSuccess {
                     _state.update { it.copy(isRefreshing = false) }
                 }.onFailure { error ->

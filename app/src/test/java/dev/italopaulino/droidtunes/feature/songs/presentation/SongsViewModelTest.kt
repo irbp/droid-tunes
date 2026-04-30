@@ -17,6 +17,7 @@ import dev.italopaulino.droidtunes.core.testing.fixtures.aPaginatedSongsResult
 import dev.italopaulino.droidtunes.core.testing.fixtures.aSong
 import dev.italopaulino.droidtunes.core.testing.fixtures.anEmptyPaginatedResult
 import dev.italopaulino.droidtunes.core.testing.fixtures.songs
+import dev.italopaulino.droidtunes.feature.songs.domain.usecase.GetRecentlyPlayedUseCase
 import dev.italopaulino.droidtunes.feature.songs.domain.usecase.SearchSongsUseCase
 import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
@@ -35,15 +36,17 @@ import org.junit.Test
 class SongsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var fakeRepository: FakeSongRepository
-    private lateinit var useCase: SearchSongsUseCase
+    private lateinit var searchSongsUseCase: SearchSongsUseCase
+    private lateinit var getRecentlyPlayedUseCase: GetRecentlyPlayedUseCase
     private lateinit var viewModel: SongsViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         fakeRepository = FakeSongRepository()
-        useCase = SearchSongsUseCase(fakeRepository)
-        viewModel = SongsViewModel(useCase, fakeRepository)
+        searchSongsUseCase = SearchSongsUseCase(fakeRepository)
+        getRecentlyPlayedUseCase = GetRecentlyPlayedUseCase(fakeRepository)
+        viewModel = SongsViewModel(searchSongsUseCase, getRecentlyPlayedUseCase)
     }
 
     @After

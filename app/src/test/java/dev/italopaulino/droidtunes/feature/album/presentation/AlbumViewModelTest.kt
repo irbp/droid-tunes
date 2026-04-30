@@ -16,6 +16,7 @@ import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbum
 import dev.italopaulino.droidtunes.core.testing.fixtures.anAlbumWithSongs
 import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.album.domain.usecase.GetAlbumWithSongsUseCase
+import dev.italopaulino.droidtunes.feature.album.domain.usecase.RefreshAlbumUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -33,6 +34,7 @@ class AlbumViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var fakeRepository: FakeAlbumRepository
     private lateinit var getAlbumWithSongsUseCase: GetAlbumWithSongsUseCase
+    private lateinit var refreshAlbumUseCase: RefreshAlbumUseCase
     private lateinit var viewModel: AlbumViewModel
 
     @Before
@@ -40,6 +42,7 @@ class AlbumViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeRepository = FakeAlbumRepository()
         getAlbumWithSongsUseCase = GetAlbumWithSongsUseCase(fakeRepository)
+        refreshAlbumUseCase = RefreshAlbumUseCase(fakeRepository)
         viewModel = createViewModel()
     }
 
@@ -51,7 +54,7 @@ class AlbumViewModelTest {
     private fun createViewModel(collectionId: Long = 1L): AlbumViewModel =
         AlbumViewModel(
             getAlbumWithSongsUseCase = getAlbumWithSongsUseCase,
-            albumRepository = fakeRepository,
+            refreshAlbumUseCase = refreshAlbumUseCase,
             savedStateHandle = SavedStateHandle(mapOf("collectionId" to collectionId)),
         )
 

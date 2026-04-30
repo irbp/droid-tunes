@@ -12,7 +12,7 @@ import dev.italopaulino.droidtunes.core.presentation.UiText
 import dev.italopaulino.droidtunes.core.presentation.toUiText
 import dev.italopaulino.droidtunes.feature.songs.domain.SongsError
 import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
-import dev.italopaulino.droidtunes.feature.songs.domain.repository.SongRepository
+import dev.italopaulino.droidtunes.feature.songs.domain.usecase.GetRecentlyPlayedUseCase
 import dev.italopaulino.droidtunes.feature.songs.domain.usecase.SearchSongsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 class SongsViewModel(
     private val searchSongsUseCase: SearchSongsUseCase,
-    private val songRepository: SongRepository,
+    private val getRecentlyPlayedUseCase: GetRecentlyPlayedUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SongsState())
     val state: StateFlow<SongsState> = _state.asStateFlow()
@@ -38,8 +38,7 @@ class SongsViewModel(
 
     init {
         viewModelScope.launch {
-            songRepository
-                .getRecentlyPlayed()
+            getRecentlyPlayedUseCase()
                 .collect { recentlyPlayed ->
                     _state.update {
                         it.copy(

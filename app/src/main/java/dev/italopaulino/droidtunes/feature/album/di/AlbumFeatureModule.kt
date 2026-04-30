@@ -9,6 +9,7 @@ import dev.italopaulino.droidtunes.feature.album.data.remote.KtorAlbumRemoteData
 import dev.italopaulino.droidtunes.feature.album.data.repository.OfflineFirstAlbumRepository
 import dev.italopaulino.droidtunes.feature.album.domain.repository.AlbumRepository
 import dev.italopaulino.droidtunes.feature.album.domain.usecase.GetAlbumWithSongsUseCase
+import dev.italopaulino.droidtunes.feature.album.domain.usecase.RefreshAlbumUseCase
 import dev.italopaulino.droidtunes.feature.album.presentation.AlbumViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -22,5 +23,6 @@ val albumFeatureModule = module {
     singleOf(::RoomAlbumLocalDataSource) bind AlbumLocalDataSource::class
     singleOf(::OfflineFirstAlbumRepository) bind AlbumRepository::class
     factoryOf(::GetAlbumWithSongsUseCase)
+    factoryOf(::RefreshAlbumUseCase)
     viewModelOf(::AlbumViewModel)
 }
