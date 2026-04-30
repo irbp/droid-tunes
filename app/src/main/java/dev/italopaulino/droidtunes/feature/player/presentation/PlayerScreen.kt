@@ -1,5 +1,8 @@
 package dev.italopaulino.droidtunes.feature.player.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -23,12 +27,12 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
@@ -42,10 +46,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.italopaulino.droidtunes.R
 import dev.italopaulino.droidtunes.core.designsystem.component.AlbumArtwork
@@ -55,6 +61,7 @@ import dev.italopaulino.droidtunes.core.domain.model.AlbumWithSongs
 import dev.italopaulino.droidtunes.core.domain.model.Song
 import dev.italopaulino.droidtunes.core.presentation.formatDuration
 import dev.italopaulino.droidtunes.ui.theme.DroidTunesTheme
+import dev.italopaulino.droidtunes.ui.theme.SurfaceDark
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -198,6 +205,7 @@ private fun PlayerEmptyState(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun PlayerContent(
     song: Song,
     state: PlayerState,
@@ -227,26 +235,31 @@ private fun PlayerContent(
         Text(
             text = song.trackName,
             color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontSize = 32.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Start,
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
             text = song.artistName,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = FontWeight.Medium,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Start,
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Spacer(modifier = Modifier.height(22.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         val duration = state.durationMs
         val position = state.currentPositionMs.coerceIn(0L, duration)
@@ -256,6 +269,8 @@ private fun PlayerContent(
 
         val sliderValue = if (isDragging) dragPosition else position.toFloat()
         val displayPosition = if (isDragging) dragPosition.toLong() else position
+
+        val interactionSource = remember { MutableInteractionSource() }
 
         Slider(
             value = sliderValue,
@@ -269,6 +284,21 @@ private fun PlayerContent(
             },
             valueRange = 0f..duration.toFloat(),
             modifier = Modifier.fillMaxWidth(),
+            interactionSource = interactionSource,
+            thumb = {
+                SliderDefaults.Thumb(
+                    interactionSource = interactionSource,
+                    modifier = Modifier.size(16.dp),
+                )
+            },
+            track = { sliderState ->
+                SliderDefaults.Track(
+                    sliderState = sliderState,
+                    modifier = Modifier.height(4.dp),
+                    thumbTrackGapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+            },
         )
 
         Row(
@@ -287,7 +317,7 @@ private fun PlayerContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         PlayerControls(
             state = state,
@@ -310,9 +340,15 @@ private fun PlayerControls(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledIconButton(
-                onClick = { onAction(PlayerAction.OnPlayPauseClick) },
-                modifier = Modifier.size(72.dp),
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(SurfaceDark)
+                    .clickable {
+                        onAction(PlayerAction.OnPlayPauseClick)
+                    },
             ) {
                 Icon(
                     imageVector = if (state.isPlaying) {
@@ -327,6 +363,7 @@ private fun PlayerControls(
                             R.string.player_cd_play
                         },
                     ),
+                    tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(36.dp),
                 )
             }
