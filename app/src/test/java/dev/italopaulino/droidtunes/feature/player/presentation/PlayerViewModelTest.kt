@@ -58,22 +58,25 @@ class PlayerViewModelTest {
     private fun createSavedStateHandle(
         collectionId: Long = 1L,
         trackId: Long = 1L,
+        forceRestart: Boolean = false,
     ): SavedStateHandle =
         SavedStateHandle(
             mapOf(
                 "collectionId" to collectionId,
                 "trackId" to trackId,
+                "forceRestart" to forceRestart,
             ),
         )
 
     private fun createViewModel(
         collectionId: Long = 1L,
         trackId: Long = 1L,
+        forceRestart: Boolean = false,
     ): PlayerViewModel =
         PlayerViewModel(
             audioPlayer = fakeAudioPlayer,
             getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
-            savedStateHandle = createSavedStateHandle(collectionId, trackId),
+            savedStateHandle = createSavedStateHandle(collectionId, trackId, forceRestart),
         )
 
     private fun TestScope.givenPlayerState(state: AudioPlayerState) {
@@ -84,9 +87,10 @@ class PlayerViewModelTest {
     private inline fun testWithViewModel(
         collectionId: Long = 1L,
         trackId: Long = 1L,
+        forceRestart: Boolean = false,
         crossinline block: suspend TestScope.(PlayerViewModel) -> Unit,
     ) = runTest(testDispatcher) {
-        val viewModel = createViewModel(collectionId, trackId)
+        val viewModel = createViewModel(collectionId, trackId, forceRestart)
         try {
             block(viewModel)
         } finally {
@@ -449,6 +453,75 @@ class PlayerViewModelTest {
 
             // Then
             assertThat(fakeAudioPlayer.state.value.isRepeatEnabled).isFalse()
+        }
+
+    // endregion
+
+    // region Song Restart
+
+    @Test
+    fun `when same song is re-selected with forceRestart true, it restarts to beginning`() =
+        runTest(testDispatcher) {
+            // Given: Song is already playing at 5000ms
+            val song = aSong(trackId = 1L)
+            val album = anAlbumWithSongs(songs = listOf(song))
+            fakeRepository.emitAlbum(album)
+            fakeAudioPlayer.prepare(listOf(song), 0, false)
+            fakeAudioPlayer.seekTo(5000L)
+            runCurrent()
+
+            // When: Re-selected with forceRestart = true (simulates navigation to a new Player screen)
+            val viewModel = createViewModel(trackId = 1L, forceRestart = true)
+            fakeRepository.emitAlbum(album) // Trigger the flow in the new ViewModel
+            runCurrent()
+
+            // Then
+            assertThat(fakeAudioPlayer.state.value.currentPositionMs).isEqualTo(0L)
+            viewModel.viewModelScope.cancel()
+        }
+
+    @Test
+    fun `when same song is opened without forceRestart, it resumes from current position`() =
+        runTest(testDispatcher) {
+            // Given: Song is already playing at 5000ms
+            val song = aSong(trackId = 1L)
+            val album = anAlbumWithSongs(songs = listOf(song))
+            fakeRepository.emitAlbum(album)
+            fakeAudioPlayer.prepare(listOf(song), 0, false)
+            fakeAudioPlayer.seekTo(5000L)
+            runCurrent()
+
+            // When: Opened via notification (forceRestart = false)
+            val viewModel = createViewModel(trackId = 1L, forceRestart = false)
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            // Then
+            assertThat(fakeAudioPlayer.state.value.currentPositionMs).isEqualTo(5000L)
+            viewModel.viewModelScope.cancel()
+        }
+
+    @Test
+    fun `when same song is re-selected while paused, it restarts and plays`() =
+        runTest(testDispatcher) {
+            // Given: Song is paused at 5000ms
+            val song = aSong(trackId = 1L)
+            val album = anAlbumWithSongs(songs = listOf(song))
+            fakeRepository.emitAlbum(album)
+            fakeAudioPlayer.prepare(listOf(song), 0, false)
+            fakeAudioPlayer.seekTo(5000L)
+            fakeAudioPlayer.pause()
+            runCurrent()
+
+            // When: Re-selected with forceRestart = true
+            val viewModel = createViewModel(trackId = 1L, forceRestart = true)
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+
+            // Then
+            assertThat(fakeAudioPlayer.state.value.currentPositionMs).isEqualTo(0L)
+            assertThat(fakeAudioPlayer.state.value.isPlaying).isTrue()
+            viewModel.viewModelScope.cancel()
         }
 
     // endregion

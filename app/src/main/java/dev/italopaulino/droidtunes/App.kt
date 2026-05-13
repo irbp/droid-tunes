@@ -22,7 +22,7 @@ private fun NavController.navigateToPlayer(
     collectionId: Long,
     trackId: Long,
 ) {
-    navigate(PlayerRoute(collectionId, trackId)) {
+    navigate(PlayerRoute(collectionId, trackId, forceRestart = true)) {
         popUpTo<PlayerRoute> { inclusive = true }
         launchSingleTop = true
     }

@@ -22,6 +22,7 @@ class PlayerViewModel(
 ) : ViewModel() {
     private val collectionId = checkNotNull(savedStateHandle.get<Long>("collectionId"))
     private val trackId = checkNotNull(savedStateHandle.get<Long>("trackId"))
+    private val forceRestart = savedStateHandle.get<Boolean>("forceRestart") ?: false
 
     private val _state = MutableStateFlow(PlayerState())
     val state: StateFlow<PlayerState> = _state.asStateFlow()
@@ -52,7 +53,7 @@ class PlayerViewModel(
                             )
                         }
                         if (!hasPrepared) {
-                            audioPlayer.prepare(albumWithSongs.songs, songIndex)
+                            audioPlayer.prepare(albumWithSongs.songs, songIndex, forceRestart)
                             hasPrepared = true
                         }
                     }

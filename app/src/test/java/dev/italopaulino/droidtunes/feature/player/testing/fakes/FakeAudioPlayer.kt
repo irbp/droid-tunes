@@ -31,8 +31,12 @@ class FakeAudioPlayer : AudioPlayer {
     override fun prepare(
         playlist: List<Song>,
         startIndex: Int,
+        forceRestart: Boolean,
     ) {
         if (preparedPlaylist == playlist && preparedStartIndex == startIndex) {
+            if (forceRestart) {
+                _state.update { it.copy(currentPositionMs = 0L) }
+            }
             if (!_state.value.isPlaying) {
                 _state.update { it.copy(isPlaying = true) }
             }

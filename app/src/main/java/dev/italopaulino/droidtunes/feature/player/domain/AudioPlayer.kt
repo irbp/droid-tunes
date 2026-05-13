@@ -9,6 +9,7 @@ interface AudioPlayer {
     fun prepare(
         playlist: List<Song>,
         startIndex: Int = 0,
+        forceRestart: Boolean = false,
     )
 
     fun play()

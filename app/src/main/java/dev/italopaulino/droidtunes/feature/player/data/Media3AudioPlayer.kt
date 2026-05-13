@@ -54,6 +54,7 @@ class Media3AudioPlayer(
     override fun prepare(
         playlist: List<Song>,
         startIndex: Int,
+        forceRestart: Boolean,
     ) {
         val controller = mediaController ?: return
         val mediaItems = playlist.map { it.toMediaItem() }
@@ -61,9 +62,11 @@ class Media3AudioPlayer(
         if (isSamePlaylist(controller, mediaItems) &&
             controller.currentMediaItemIndex == startIndex
         ) {
-            if (!controller.isPlaying) {
-                controller.play()
+            if (forceRestart) {
+                controller.seekTo(0L)
             }
+            controller.play()
+            syncFullState(controller)
             return
         }
 

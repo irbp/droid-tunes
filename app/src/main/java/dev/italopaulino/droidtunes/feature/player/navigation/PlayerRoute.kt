@@ -6,4 +6,5 @@ import kotlinx.serialization.Serializable
 data class PlayerRoute(
     val collectionId: Long,
     val trackId: Long,
+    val forceRestart: Boolean = false,
 )
