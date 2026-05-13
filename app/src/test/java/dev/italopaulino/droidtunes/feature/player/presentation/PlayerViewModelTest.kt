@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.contains
-import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
@@ -18,7 +17,6 @@ import dev.italopaulino.droidtunes.core.testing.fixtures.songs
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayerState
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.player.testing.fakes.FakeAudioPlayer
-import dev.italopaulino.droidtunes.feature.songs.domain.usecase.MarkSongAsPlayedUseCase
 import dev.italopaulino.droidtunes.feature.songs.testing.fakes.FakeSongRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,7 +38,6 @@ class PlayerViewModelTest {
     private lateinit var fakeAudioPlayer: FakeAudioPlayer
     private lateinit var fakeRepository: FakeAlbumRepository
     private lateinit var fakeSongRepository: FakeSongRepository
-    private lateinit var markSongAsPlayedUseCase: MarkSongAsPlayedUseCase
     private lateinit var getPlayerPlaylistUseCase: GetPlayerPlaylistUseCase
 
     @Before
@@ -50,7 +47,6 @@ class PlayerViewModelTest {
         fakeAudioPlayer = FakeAudioPlayer()
         fakeRepository = FakeAlbumRepository()
         fakeSongRepository = FakeSongRepository()
-        markSongAsPlayedUseCase = MarkSongAsPlayedUseCase(fakeSongRepository)
         getPlayerPlaylistUseCase = GetPlayerPlaylistUseCase(fakeRepository, fakeSongRepository)
     }
 
@@ -77,7 +73,6 @@ class PlayerViewModelTest {
         PlayerViewModel(
             audioPlayer = fakeAudioPlayer,
             getPlayerPlaylistUseCase = getPlayerPlaylistUseCase,
-            markSongAsPlayedUseCase = markSongAsPlayedUseCase,
             savedStateHandle = createSavedStateHandle(collectionId, trackId),
         )
 
@@ -454,65 +449,6 @@ class PlayerViewModelTest {
 
             // Then
             assertThat(fakeAudioPlayer.state.value.isRepeatEnabled).isFalse()
-        }
-
-    // endregion
-
-    // region Mark as Played
-
-    @Test
-    fun `init marks initial track as played`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            // Given
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-
-            // When
-            fakeRepository.emitAlbum(album)
-            runCurrent()
-
-            // Then
-            assertThat(fakeSongRepository.markedTrackIds).contains(1L)
-        }
-
-    @Test
-    fun `audio player song index change marks new track as played`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            // Given
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(2),
-            )
-            fakeRepository.emitAlbum(album)
-            runCurrent()
-            fakeSongRepository.markedTrackIds.clear()
-
-            // When
-            givenPlayerState(AudioPlayerState(currentSongIndex = 1))
-
-            // Then
-            assertThat(fakeSongRepository.markedTrackIds).contains(2L)
-        }
-
-    @Test
-    fun `same song index does not mark again`() =
-        testWithViewModel(trackId = 1L) { viewModel ->
-            // Given
-            val album = anAlbumWithSongs(
-                album = anAlbum(collectionId = 1L),
-                songs = songs(1),
-            )
-            fakeRepository.emitAlbum(album)
-            runCurrent()
-            fakeSongRepository.markedTrackIds.clear()
-
-            // When
-            givenPlayerState(AudioPlayerState(currentPositionMs = 1000L))
-
-            // Then
-            assertThat(fakeSongRepository.markedTrackIds).isEmpty()
         }
 
     // endregion

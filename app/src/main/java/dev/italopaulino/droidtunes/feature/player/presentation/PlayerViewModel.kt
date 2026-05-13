@@ -7,7 +7,6 @@ import dev.italopaulino.droidtunes.core.presentation.UiText
 import dev.italopaulino.droidtunes.feature.player.domain.AudioPlayer
 import dev.italopaulino.droidtunes.feature.player.domain.usecase.GetPlayerPlaylistUseCase
 import dev.italopaulino.droidtunes.feature.songs.domain.model.Song
-import dev.italopaulino.droidtunes.feature.songs.domain.usecase.MarkSongAsPlayedUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +18,6 @@ import kotlinx.coroutines.launch
 class PlayerViewModel(
     private val audioPlayer: AudioPlayer,
     private val getPlayerPlaylistUseCase: GetPlayerPlaylistUseCase,
-    private val markSongAsPlayedUseCase: MarkSongAsPlayedUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val collectionId = checkNotNull(savedStateHandle.get<Long>("collectionId"))
@@ -32,10 +30,6 @@ class PlayerViewModel(
     val events = _events.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
-            markSongAsPlayedUseCase(trackId)
-        }
-
         viewModelScope.launch {
             var hasPrepared = false
             getPlayerPlaylistUseCase(collectionId, trackId)
@@ -67,16 +61,6 @@ class PlayerViewModel(
 
         viewModelScope.launch {
             audioPlayer.state.collect { playerState ->
-                val currentAlbum = _state.value.albumWithSongs
-                val previousIndex = _state.value.currentSongIndex
-                val newIndex = playerState.currentSongIndex
-
-                if (currentAlbum != null && previousIndex != newIndex) {
-                    currentAlbum.songs.getOrNull(newIndex)?.let { song ->
-                        markSongAsPlayedUseCase(song.trackId)
-                    }
-                }
-
                 _state.update {
                     it.copy(
                         isPlaying = playerState.isPlaying,

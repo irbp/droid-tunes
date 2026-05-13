@@ -10,10 +10,13 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 
 @UnstableApi
 val playerFeatureModule = module {
-    single<AudioPlayer> { Media3AudioPlayer(androidContext()) }
+    single<AudioPlayer> { Media3AudioPlayer(androidContext()) }.onClose {
+        it?.release()
+    }
     factoryOf(::GetPlayerPlaylistUseCase)
     factoryOf(::MarkSongAsPlayedUseCase)
     viewModelOf(::PlayerViewModel)
