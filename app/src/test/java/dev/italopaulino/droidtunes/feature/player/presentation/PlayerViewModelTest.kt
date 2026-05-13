@@ -581,6 +581,45 @@ class PlayerViewModelTest {
 
     // endregion
 
+    // region Smart Skip to Previous
+
+    @Test
+    fun `when skip to previous and song progress is above 3s, it restarts current song`() =
+        testWithViewModel { viewModel ->
+            // Given
+            val album = anAlbumWithSongs(songs = songs(2))
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+            fakeAudioPlayer.updateState { copy(currentPositionMs = 5000L, currentSongIndex = 1) }
+            runCurrent()
+
+            // When
+            viewModel.onAction(PlayerAction.OnPreviousClick)
+
+            // Then
+            assertThat(fakeAudioPlayer.state.value.currentPositionMs).isEqualTo(0L)
+            assertThat(fakeAudioPlayer.state.value.currentSongIndex).isEqualTo(1)
+        }
+
+    @Test
+    fun `when skip to previous and song progress is below 3s, it skips to previous track`() =
+        testWithViewModel { viewModel ->
+            // Given
+            val album = anAlbumWithSongs(songs = songs(2))
+            fakeRepository.emitAlbum(album)
+            runCurrent()
+            fakeAudioPlayer.updateState { copy(currentPositionMs = 1000L, currentSongIndex = 1) }
+            runCurrent()
+
+            // When
+            viewModel.onAction(PlayerAction.OnPreviousClick)
+
+            // Then
+            assertThat(fakeAudioPlayer.state.value.currentSongIndex).isEqualTo(0)
+        }
+
+    // endregion
+
     // region More Options Bottom Sheet
 
     @Test

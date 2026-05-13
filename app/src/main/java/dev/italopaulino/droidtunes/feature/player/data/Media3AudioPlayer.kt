@@ -104,7 +104,12 @@ class Media3AudioPlayer(
     }
 
     override fun skipToPrevious() {
-        mediaController?.seekToPreviousMediaItem()
+        val controller = mediaController ?: return
+        if (controller.currentPosition >= RESET_TO_START_THRESHOLD_MS) {
+            controller.seekTo(0L)
+        } else {
+            controller.seekToPreviousMediaItem()
+        }
     }
 
     override fun toggleRepeatMode() {
@@ -219,5 +224,6 @@ class Media3AudioPlayer(
 
     companion object {
         private const val POSITION_UPDATE_INTERVAL_MS = 1000L
+        private const val RESET_TO_START_THRESHOLD_MS = 3000L
     }
 }

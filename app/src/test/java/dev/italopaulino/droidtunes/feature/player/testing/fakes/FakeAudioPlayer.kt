@@ -64,7 +64,16 @@ class FakeAudioPlayer : AudioPlayer {
     }
 
     override fun skipToPrevious() {
-        _state.update { it.copy(currentSongIndex = it.currentSongIndex - 1) }
+        if (_state.value.currentPositionMs >= RESET_TO_START_THRESHOLD_MS) {
+            _state.update { it.copy(currentPositionMs = 0L) }
+        } else {
+            _state.update {
+                it.copy(
+                    currentSongIndex = it.currentSongIndex - 1,
+                    currentPositionMs = 0L,
+                )
+            }
+        }
     }
 
     override fun toggleRepeatMode() {
@@ -73,5 +82,9 @@ class FakeAudioPlayer : AudioPlayer {
 
     override fun release() {
         wasReleased = true
+    }
+
+    companion object {
+        private const val RESET_TO_START_THRESHOLD_MS = 3000L
     }
 }
